@@ -1,0 +1,2763 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>통합과학2 시험 정복 마스터 (미래엔 + 학습지)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .blank-input {
+      border-bottom: 2px solid #6366f1;
+      background: #eef2ff;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      color: #312e81;
+      outline: none;
+      transition: all 0.15s;
+    }
+    .blank-input:focus {
+      background: #e0e7ff;
+      border-color: #4f46e5;
+    }
+    .blank-input.correct {
+      border-color: #10b981;
+      background: #d1fae5;
+      color: #065f46;
+    }
+    .blank-input.wrong {
+      border-color: #ef4444;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- Custom Modal Container -->
+  <div id="modal-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div id="modal-box" class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 fade-in">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <h3 id="modal-title" class="text-lg font-bold text-slate-900"></h3>
+        <button id="modal-close-btn" type="button" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="text-sm text-slate-600 leading-relaxed mb-5"></div>
+      <div id="modal-actions" class="flex justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <!-- User Locked Overlay -->
+  <div id="locked-overlay" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-7 text-center fade-in">
+      <div class="w-14 h-14 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="lock" class="w-7 h-7"></i>
+      </div>
+      <h2 class="text-xl font-extrabold text-slate-900 mb-2">접속이 잠금되었습니다</h2>
+      <p class="text-sm text-slate-600 leading-relaxed mb-6">
+        운영자(전시우)에 의해 현재 계정의 이용이 일시 잠금되었습니다.<br/>잠금이 해제될 때까지 기다리거나 운영자에게 문의하세요.
+      </p>
+      <button id="locked-logout-btn" type="button" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+        처음 화면으로 나가기
+      </button>
+    </div>
+  </div>
+
+  <!-- LOGIN SCREEN -->
+  <section id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-900">
+    <div class="bg-white/95 backdrop-blur rounded-3xl shadow-2xl max-w-md w-full p-7 sm:p-9 fade-in">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-lg shadow-indigo-600/30">
+          <i data-lucide="atom" class="w-7 h-7"></i>
+        </div>
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">미래엔 통합과학2 + 학습지</span>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">내일 시험 100점 챌린지</h1>
+        </div>
+      </div>
+
+      <p class="text-sm text-slate-600 mb-6 leading-relaxed">
+        교과서(p.38~140)와 학습지(주제 16~21) 전 범위를 <strong>초보 → 중수 → 고수 → 신</strong> 등급으로 정복하세요. 이름만 입력하면 바로 시작할 수 있습니다.
+      </p>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label for="login-name" class="block text-xs font-bold text-slate-700 mb-1.5">이름</label>
+          <input id="login-name" type="text" required autocomplete="off" placeholder="이름을 입력하세요"
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm font-medium transition" />
+        </div>
+
+        <div id="admin-pw-wrap" class="hidden fade-in">
+          <label for="login-pw" class="block text-xs font-bold text-amber-700 mb-1.5 flex items-center gap-1.5">
+            <i data-lucide="shield-check" class="w-4 h-4"></i> 운영자 비밀번호
+          </label>
+          <input id="login-pw" type="password" autocomplete="off" placeholder="비밀번호 4자리 입력"
+            class="w-full px-4 py-3 rounded-xl border border-amber-300 bg-amber-50/50 focus:border-amber-500 focus:ring-2 focus:ring-amber-200 outline-none text-sm font-medium transition" />
+        </div>
+
+        <div id="login-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5"></div>
+
+        <button type="submit"
+          class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2">
+          <span>시험 대비 시작하기</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </form>
+
+      <div class="mt-6 pt-5 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+        <span>시험 범위: 6개 핵심 소단원</span>
+        <span id="gas-status-login" class="inline-flex items-center gap-1 font-medium">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span> 준비 완료
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN APP SCREEN -->
+  <div id="app-screen" class="hidden flex-col min-h-screen">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
+            <i data-lucide="atom" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="font-extrabold text-slate-900 text-sm sm:text-base">통합과학2 마스터</h1>
+              <span id="header-admin-badge" class="hidden px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-100 text-amber-800 border border-amber-300">운영자</span>
+            </div>
+            <p class="text-xs text-slate-500">
+              <span id="header-user-name" class="font-semibold text-slate-700"></span>님 · 현재 등급:
+              <span id="header-grade-badge" class="font-bold"></span>
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div id="header-cooldown" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
+            <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+            <span>대기 <span id="header-cooldown-timer">05:00</span></span>
+          </div>
+
+          <button id="quick-wrong-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
+            <i data-lucide="bookmark-x" class="w-3.5 h-3.5 text-rose-500"></i>
+            <span>오답 <span id="header-wrong-count">0</span></span>
+          </button>
+
+          <button id="logout-btn" type="button" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs font-semibold transition">
+            나가기
+          </button>
+        </div>
+      </div>
+
+      <!-- ADMIN REALTIME MONITOR BAR (Visible ONLY for 전시우 + 0529) -->
+      <div id="admin-monitor-bar" class="hidden bg-slate-900 text-slate-100 border-t border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 py-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="relative flex h-2.5 w-2.5">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+              </span>
+              <span class="text-xs font-bold text-emerald-400">운영자 실시간 접속자 모니터</span>
+              <span id="admin-gas-mode-badge" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300"></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="admin-gas-config-btn" type="button" class="text-[11px] px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition">
+                Apps Script URL 설정
+              </button>
+              <button id="admin-refresh-btn" type="button" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold transition flex items-center gap-1">
+                <i data-lucide="refresh-cw" class="w-3 h-3"></i> 새로고침
+              </button>
+            </div>
+          </div>
+          <div id="admin-online-list" class="flex flex-wrap gap-2 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Grade Progress & Navigation Tabs -->
+      <div class="max-w-6xl mx-auto px-4 py-2 border-t border-slate-100 overflow-x-auto no-scrollbar">
+        <nav id="main-nav" class="flex items-center gap-1.5 min-w-max"></nav>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main id="main-content" class="flex-1 max-w-6xl w-full mx-auto px-4 py-6"></main>
+
+  </div>
+
+<script>
+/**
+ * ============================================================================
+ * [Google Apps Script 연동 설정 영역]
+ * 나중에 Google Apps Script 웹 앱 배포 후 생성된 URL(/exec)을 아래에 넣으세요.
+ * 운영자 화면의 "Apps Script URL 설정" 버튼으로도 런타임에 바로 입력/저장 가능합니다.
+ *
+ * 예상 GAS 요청 포맷:
+ * - POST (Content-Type: text/plain;charset=utf-8):
+ *   { action: "heartbeat", name, isAdmin, grade, status, timestamp }
+ * - GET (?action=list):
+ *   반환 JSON 예시: { users: [{ name, isAdmin, grade, status, timestamp }] }
+ * ============================================================================
+ */
+const CONFIG = {
+  GAS_WEBAPP_URL: "",
+  ADMIN_NAME: "전시우",
+  ADMIN_PW: "0529",
+  COOLDOWN_SECONDS: 300,
+  TEST_TIME_LIMIT: 600,
+  HEARTBEAT_MS: 4000
+};
+
+const GRADES = [
+  { id: 0, key: "beginner", name: "초보", badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-300", color: "emerald", count: 10, pass: 8, timeLimit: 0, desc: "교과서·학습지 기초 문제 10문항 (시간제한 없음, 8문항 이상 합격)" },
+  { id: 1, key: "intermediate", name: "중수", badgeClass: "bg-sky-100 text-sky-800 border-sky-300", color: "sky", count: 10, pass: 8, timeLimit: 600, desc: "교과서·평가문제집 쉬운 문제 10문항 (10분 제한, 8문항 이상 합격)" },
+  { id: 2, key: "master", name: "고수", badgeClass: "bg-violet-100 text-violet-800 border-violet-300", color: "violet", count: 7, pass: 6, timeLimit: 600, desc: "선생님·수능 중간 난이도 7문항 (10분 제한, 6문항 이상 합격)" },
+  { id: 3, key: "god", name: "신", badgeClass: "bg-amber-100 text-amber-800 border-amber-300", color: "amber", count: 5, pass: 4, timeLimit: 600, desc: "수능 상급·킬러 문제 5문항 (10분 제한, 4문항 이상 합격)" }
+];
+
+const TOPICS = [
+  { id: "redox", title: "1. 산화와 환원", range: "교과서 p.38~45, 61~65 · 학습지 주제16" },
+  { id: "acidbase", title: "2. 산과 염기·중화반응", range: "교과서 p.46~53, 61~65 · 학습지 주제17" },
+  { id: "energyio", title: "3. 에너지 흡수와 방출", range: "교과서 p.54~65 · 학습지 주제18" },
+  { id: "earth", title: "4. 지구 환경 변화·엘니뇨", range: "교과서 p.82~94 · 학습지 주제19" },
+  { id: "elec", title: "5. 태양·전기에너지·효율", range: "교과서 p.98~123 · 학습지 주제21" },
+  { id: "future", title: "6. 감염병 진단·빅데이터", range: "교과서 p.130~140 · 학습지 주제21" }
+];
+
+const CONCEPTS = {
+  redox: {
+    summary: [
+      "산소의 이동: 산소를 얻으면 <strong>산화</strong>, 산소를 잃으면 <strong>환원</strong> (예: 구리 겉불꽃 가열 2Cu + O₂ → 2CuO 산화, 속불꽃 CuO + CO → Cu + CO₂ 환원).",
+      "전자의 이동: 전자를 잃으면 <strong>산화</strong>, 전자를 얻으면 <strong>환원</strong>. 산화와 환원은 항상 <strong>동시에</strong> 일어난다.",
+      "핵심 반응식: Zn + Cu²⁺ → Zn²⁺ + Cu (아연 산화, 구리이온 환원, 푸른색 옅어짐) / Cu + 2Ag⁺ → Cu²⁺ + 2Ag (구리 산화, 은이온 환원, 무색→푸른색, 전체 양이온 수 감소).",
+      "산화환원 판별 주의: 2Na + Cl₂ → 2NaCl은 전자 이동이 있으므로 산화환원 반응(O), Na⁺ + Cl⁻ → NaCl은 이온의 결합이므로 산화환원 반응이 아님(X)."
+    ],
+    blanks: [
+      { before: "광합성, 연소, 철의 제련에는 모두 공통적으로", answer: "산소", hint: "O₂ 기체", after: "가 관여한다." },
+      { before: "붉은색 구리판을 알코올램프 겉불꽃에 가열하면 산화 구리(Ⅱ)가 되어 색이", answer: "검은색", hint: "색깔", after: "으로 변하고 질량이 증가한다." },
+      { before: "산소가 관여하지 않아도 물질이 전자를 잃는 반응을", answer: "산화", hint: "산화/환원", after: "라고 한다." },
+      { before: "질산 은 수용액에 구리선을 넣으면 구리 표면에 은이 석출되고 수용액은 구리 이온 때문에", answer: "푸른색", hint: "색깔", after: "으로 변한다." },
+      { before: "산화 철(Ⅲ)에서 산소를 제거하여 순수한 철을 얻는 과정을 철의", answer: "제련", hint: "2글자", after: "이라고 한다." }
+    ]
+  },
+  acidbase: {
+    summary: [
+      "산(Acid): 수용액에서 수소 이온(H⁺)을 내놓는 물질. 신맛, 전류 흐름, 금속(Mg 등)과 반응해 <strong>수소(H₂) 기체</strong> 발생, 탄산 칼슘(달걀 껍데기)과 반응해 <strong>이산화 탄소(CO₂) 기체</strong> 발생.",
+      "염기(Base): 수용액에서 수산화 이온(OH⁻)을 내놓는 물질. 쓴맛, 전류 흐름, 단백질 녹여 미끈거림.",
+      "지시약 색 변화: <strong>페놀프탈레인</strong>(산 무색 / 중 무색 / 염기 붉은색), <strong>BTB</strong>(산 노란색 / 중 초록색 / 염기 파란색), 리트머스(산 푸른→붉은, 염기 붉은→푸른).",
+      "이온 이동 실험: 푸른 리트머스 종이(H⁺)는 <strong>(-)극</strong> 쪽으로 붉게 변하고, 붉은 리트머스 종이(OH⁻)는 <strong>(+)극</strong> 쪽으로 푸르게 변한다.",
+      "중화 반응: H⁺ + OH⁻ → H₂O (1:1 개수비) + <strong>중화열</strong>. 농도·온도 같은 HCl과 NaOH를 같은 부피로 섞을 때 중화점(최고 온도)이 된다."
+    ],
+    blanks: [
+      { before: "산은 탄산 칼슘(달걀 껍데기)과 반응하여", answer: "이산화 탄소", hint: "기체 이름", after: "기체를 발생시킨다." },
+      { before: "BTB 용액은 산성에서 노란색, 중성에서 초록색, 염기성에서", answer: "파란색", hint: "색깔", after: "을 띤다." },
+      { before: "염산을 적신 실을 푸른색 리트머스 종이에 올리고 전류를 흘리면", answer: "(-)극", hint: "(+)극 또는 (-)극", after: "쪽으로 붉게 변한다." },
+      { before: "중화 반응에서 물 형성에 참여하지 않고 이온 상태를 유지하는 이온을", answer: "구경꾼 이온", hint: "5글자", after: "이라고 한다." },
+      { before: "위산이 많이 분비되어 속이 쓰릴 때 염기성 물질인", answer: "제산제", hint: "약 이름", after: "를 복용해 중화한다." }
+    ]
+  },
+  energyio: {
+    summary: [
+      "흡열 반응(주변 에너지 흡수 → 주변 온도 <strong>하강</strong>): 수산화 바륨 + 염화 암모늄(20℃→16℃), 질산 암모늄 + 물(냉찜질팩), 드라이아이스 승화, 물의 증발/기화, 광합성, 빵 반죽 탄산수소 나트륨 분해, 쿨링 포그.",
+      "발열 반응(주변 에너지 방출 → 주변 온도 <strong>상승</strong>): 염화 칼슘 + 물(20℃→25℃), 산화 칼슘 + 물(조리용 발열 도시락), 손난로(철 가루 산화), 연소, 세포 호흡, 중화 반응, 이글루 안 물이 얼 때.",
+      "물질은 에너지가 낮을수록 안정하다. 결합이 끊어질 때 흡열, 결합이 만들어질 때 발열한다.",
+      "발열 섬유: 레이온·아크릴 섬유는 수증기를 흡착해 열 방출, 지르코늄 혼합 섬유는 햇빛을 흡수해 열에너지 방출."
+    ],
+    blanks: [
+      { before: "수산화 바륨과 염화 암모늄이 반응하면 주변에서 에너지를 흡수하므로 주변의 온도가", answer: "낮아진다", hint: "높아진다/낮아진다", after: "." },
+      { before: "냉찜질 팩은 물주머니가 터져 팩 속의", answer: "질산 암모늄", hint: "물질 이름", after: "이 물에 녹으면서 에너지를 흡수한다." },
+      { before: "손난로를 흔들면 속의 철 가루가 공기 중의", answer: "산소", hint: "기체", after: "와 반응하면서 에너지를 방출한다." },
+      { before: "화재 위험이 있는 곳에서 가열 장치 없이 음식을 조리할 때 물과", answer: "산화 칼슘", hint: "CaO", after: "의 발열 반응을 이용한다." }
+    ]
+  },
+  earth: {
+    summary: [
+      "온실 기체: 수증기(온실 효과 가장 큼), 이산화 탄소(지구 온난화 주원인), 메테인, 오존.",
+      "<strong>지구 열수지 평형 (태양 복사 100 기준)</strong>: 반사 30(대기·구름 25 + 지표 5), 지표 흡수 50, 대기·구름 흡수 20 / 지표 방출 144(대기 흡수 132 + 우주 직접 방출 12), 대기 재방출 94, 우주 방출 70(대기 58 + 지표 12). → 지표(144=144), 대기(152=152), 우주(100=100) 평형!",
+      "사막화: 대기 대순환에 의해 <strong>위도 30° 부근</strong>은 하강 기류(고기압)가 형성되어 건조. 가뭄 + 과잉 방목·경작·벌채로 가속.",
+      "<strong>엘니뇨 (무역풍 약화)</strong>: 서태평양(동남아) 수온 하강·하강 기류·강수량 감소(가뭄/산불), 동태평양(페루) 용승 약화·수온 상승·상승 기류·강수량 증가(홍수). 관측-평년 편차: 동태평양은 수온/해수면/등수온선깊이/강수량 (+), 적외선 방출 복사 에너지 (-)."
+    ],
+    blanks: [
+      { before: "지구 열수지 평형에서 태양 복사 에너지 100 중 지구가 반사하는 양은 30, 지표가 흡수하는 양은 50, 대기와 구름이 흡수하는 양은", answer: "20", hint: "숫자", after: "이다." },
+      { before: "대기 대순환에서 위도 30° 부근은", answer: "하강 기류", hint: "상승/하강 기류", after: "가 형성되어 맑고 건조하므로 사막이 많이 분포한다." },
+      { before: "평상시보다", answer: "무역풍", hint: "바람 이름", after: "이 약해져 동태평양 적도 부근 해역의 표층 수온이 높아지는 현상을 엘니뇨라고 한다." },
+      { before: "엘니뇨 발생 시 동태평양 적도 부근 해역은 심층에서 올라오는 찬 해수의", answer: "용승", hint: "2글자", after: "이 약해진다." },
+      { before: "엘니뇨 발생 시 서태평양 적도 부근 해역에서는 기압이 높아져 하강 기류가 발달하고", answer: "강수량", hint: "비의 양", after: "이 감소한다." }
+    ]
+  },
+  elec: {
+    summary: [
+      "태양 에너지 생성: 중심부(약 1500만 K)에서 <strong>수소 핵융합 반응</strong> (수소 원자핵 4개 → 헬륨 원자핵 1개). 줄어든 질량(질량 결손)이 에너지로 전환(질량-에너지 등가 원리).",
+      "전자기 유도: 코일을 통과하는 <strong>자기장의 세기가 변할 때</strong> 코일에 유도 전류가 흐르는 현상. 자석이나 코일이 정지해 있거나 같은 속도로 함께 움직이면 전류가 흐르지 않는다.",
+      "유도 전류 세기 증가 조건: ① 자석을 빠르게 움직일수록, ② 자석의 세기가 셀수록, ③ 코일의 감은 횟수가 많을수록.",
+      "화력(화학→열→운동→전기) vs 핵발전(핵→열→운동→전기). 신재생 에너지 8종 중 터빈을 사용하지 않는 것은 <strong>태양광 발전</strong>과 <strong>연료전지</strong>뿐이다.",
+      "에너지 효율(%) = (유용하게 사용한 에너지 / 공급한 전체 에너지) × 100. 모든 에너지 전환 시 열에너지 손실이 반드시 포함되므로 효율 100% 열기관은 불가능."
+    ],
+    blanks: [
+      { before: "태양 중심부에서 수소 원자핵 4개가 융합해 헬륨 원자핵 1개가 되는 반응을", answer: "수소 핵융합 반응", hint: "반응 이름", after: "이라고 한다." },
+      { before: "전자기 유도 현상에서 코일을 통과하는 자기장의 세기가 변할 때 코일에 흐르는 전류를", answer: "유도 전류", hint: "4글자", after: "라고 한다." },
+      { before: "신재생 에너지 중 터빈을 돌리지 않고 빛에너지를 직접 전기 에너지로 전환하는 방식은", answer: "태양광 발전", hint: "태양광/태양열", after: "이다." },
+      { before: "에너지는 다양한 형태로 전환되지만 전환 전후 에너지의 총량은 항상 같다는 법칙을", answer: "에너지 보존 법칙", hint: "법칙 이름", after: "이라고 한다." }
+    ]
+  },
+  future: {
+    summary: [
+      "단백질 이용 감염병 진단(신속항원검사): 항원-항체 반응 이용. 속도가 빠르지만 정확도가 낮고 많은 양의 병원체가 필요.",
+      "핵산 이용 감염병 진단(PCR, 중합효소 연쇄 반응): 병원체 핵산을 여러 차례 증폭. 속도는 느리지만 <strong>정확도가 매우 높고</strong> 적은 양의 병원체로도 진단 가능.",
+      "빅데이터: 방대하고 복잡한 데이터 집합. 슈퍼컴퓨터와 인공지능으로 분석. 장점(기상 예보, 신약 개발 기간 단축, 유전체 분석, 맞춤 정보), 문제점(부정확·편향 정보, 개인정보 유출).",
+      "인공지능 로봇(자율주행·챗봇: 윤리적 문제, 일자리 감소) / 사물 인터넷(IoT: 센서+통신, 해킹·사생활 침해 주의)."
+    ],
+    blanks: [
+      { before: "감염병 자가 진단 도구(신속항원검사)는 인체의 방어 작용과 관련된", answer: "항원 항체 반응", hint: "단백질 결합 원리", after: "을 이용한다." },
+      { before: "병원체의 핵산을 여러 차례 증폭시켜 감염 여부를 정확하게 확인하는 검사법은", answer: "중합효소 연쇄 반응", hint: "PCR의 우리말", after: "이다." },
+      { before: "빅데이터를 저장하고 분석하는 데는 슈퍼컴퓨터와", answer: "인공지능", hint: "AI", after: "이 이용된다." },
+      { before: "각종 센서와 통신 기술을 내장하고 인터넷에 연결해 정보를 주고받는 기술을", answer: "사물 인터넷", hint: "IoT", after: "이라고 한다." }
+    ]
+  }
+};
+
+const FLASHCARDS = [
+  { tag: "산과 염기", q: "페놀프탈레인 / BTB 지시약 색 변화 (산-중-염기)", a: "페놀프탈레인: 무 - 무 - 빨\nBTB 용액: 노 - 초 - 파" },
+  { tag: "산과 염기", q: "리트머스 종이 이온 이동 실험 극성 방향", a: "산성(H⁺ 양이온) → (-)극 쪽으로 붉게 변함\n염기성(OH⁻ 음이온) → (+)극 쪽으로 푸르게 변함" },
+  { tag: "산화와 환원", q: "Cu + 2Ag⁺ → Cu²⁺ + 2Ag 반응에서 수용액 색과 양이온 수 변화", a: "수용액 색: 무색 → 푸른색 (Cu²⁺ 생성)\n전체 양이온 수: 감소 (Ag⁺ 2개 사라지고 Cu²⁺ 1개 생성)" },
+  { tag: "지구 열수지", q: "태양 복사 100 기준 반사 / 지표흡수 / 대기흡수 / 우주방출", a: "반사 30(대기25+지표5) / 지표흡수 50 / 대기흡수 20\n지표방출 144(132+12) / 대기재방출 94 / 우주방출 70(58+12)" },
+  { tag: "엘니뇨", q: "엘니뇨 발생 시(관측-평년) 동태평양 적도 부근의 편차 부호", a: "표층수온(+), 해수면높이(+), 따뜻한 해수층 두께(+),\n강수량(+), 적외선 방출 복사 에너지(-)" },
+  { tag: "에너지", q: "신재생 에너지 중 터빈을 사용하지 않는 2가지 발전 방식", a: "1. 태양광 발전 (반도체 태양전지)\n2. 연료전지 (수소+산소 화학 반응)" },
+  { tag: "감염병 진단", q: "신속항원검사(단백질) vs PCR(핵산) 비교", a: "신속항원: 빠름, 정확도 낮음, 많은 병원체 필요\nPCR: 느림, 정확도 높음, 적은 병원체로 가능" }
+];
+
+const QUESTIONS = [
+  {
+    id: "b1", level: "beginner", topic: "redox",
+    q: "다음 중 광합성, 연소, 철의 제련에 공통적으로 관여하는 기체는 무엇인가?",
+    choices: ["질소(N₂)", "산소(O₂)", "수소(H₂)", "이산화 탄소(CO₂)", "아르곤(Ar)"],
+    answer: 1,
+    explanation: "자연과 인류의 역사를 바꾼 3대 반응(광합성, 연소, 철의 제련)에는 모두 산소(O₂)가 관여합니다.",
+    choiceExplanations: [
+      "질소는 대기 중 가장 많지만 연소나 철의 제련의 주반응 기체가 아닙니다.",
+      "[정답] 광합성에서는 산소가 생성되고, 연소와 철의 제련에서는 산소와 결합하거나 산소를 제거합니다.",
+      "수소는 이 세 반응의 공통 관여 기체가 아닙니다.",
+      "이산화 탄소는 광합성과 연소에는 등장하지만, 세 반응 모두의 핵심 공통 기체는 산소입니다.",
+      "아르곤은 비활성 기체로 화학 반응에 거의 참여하지 않습니다."
+    ]
+  },
+  {
+    id: "b2", level: "beginner", topic: "redox",
+    q: "붉은색 구리판을 알코올램프의 겉불꽃에 넣어 가열할 때 일어나는 변화로 옳은 것은?",
+    choices: [
+      "구리가 산소를 잃어 환원된다.",
+      "구리판 표면이 은백색으로 변한다.",
+      "구리가 산소를 얻어 검은색 산화 구리(Ⅱ)가 된다.",
+      "구리판의 질량이 가열 전보다 감소한다.",
+      "산화 반응만 일어나고 환원 반응은 일어나지 않는다."
+    ],
+    answer: 2,
+    explanation: "겉불꽃은 산소가 충분해 구리(Cu)가 산소(O₂)와 결합하여 검은색 산화 구리(Ⅱ)(CuO)로 산화됩니다.",
+    choiceExplanations: [
+      "구리는 산소를 얻어 산화됩니다.",
+      "산화 구리(Ⅱ)는 검은색입니다.",
+      "[정답] 2Cu + O₂ → 2CuO 반응으로 검은색이 되며 결합한 산소만큼 질량이 증가합니다.",
+      "산소와 결합하므로 질량이 증가합니다.",
+      "구리가 산화될 때 산소는 전자를 얻어 환원되므로 산화와 환원은 항상 동시에 일어납니다."
+    ]
+  },
+  {
+    id: "b3", level: "beginner", topic: "redox",
+    q: "황산 구리(Ⅱ) 수용액에 아연판을 넣었을 때 일어나는 반응(Zn + Cu²⁺ → Zn²⁺ + Cu)에 대한 설명으로 옳은 것은?",
+    choices: [
+      "아연은 전자를 얻어 환원된다.",
+      "구리 이온은 전자를 잃어 산화된다.",
+      "수용액의 푸른색이 점점 진해진다.",
+      "아연판 표면에 붉은색 구리가 석출된다.",
+      "아연 이온이 전자를 얻어 아연으로 석출된다."
+    ],
+    answer: 3,
+    explanation: "아연(Zn)은 전자를 잃고 Zn²⁺으로 산화되며, 구리 이온(Cu²⁺)은 전자를 얻어 붉은색 구리(Cu)로 환원되어 석출됩니다.",
+    choiceExplanations: [
+      "아연(Zn)은 전자 2개를 잃고 산화됩니다.",
+      "구리 이온(Cu²⁺)은 전자를 얻어 구리(Cu)로 환원됩니다.",
+      "푸른색을 띠는 Cu²⁺ 수가 줄어들므로 푸른색이 점점 옅어집니다.",
+      "[정답] 환원된 구리(Cu)가 아연판 표면에 붉은색으로 달라붙어 석출됩니다.",
+      "아연은 녹아 들어가 이온이 되고, 석출되는 것은 구리입니다."
+    ]
+  },
+  {
+    id: "b4", level: "beginner", topic: "acidbase",
+    q: "다음 중 산성 수용액의 공통적인 성질로 옳지 않은 것은?",
+    choices: [
+      "수용액에서 전류가 흐른다.",
+      "푸른색 리트머스 종이를 붉게 변화시킨다.",
+      "달걀 껍데기(탄산 칼슘)와 반응해 이산화 탄소 기체를 발생시킨다.",
+      "마그네슘과 반응해 수소 기체를 발생시킨다.",
+      "페놀프탈레인 용액을 떨어뜨리면 붉은색으로 변한다."
+    ],
+    answer: 4,
+    explanation: "산은 수용액에서 H⁺을 내놓으며, 페놀프탈레인 용액은 산성과 중성에서 무색, 염기성에서만 붉은색입니다.",
+    choiceExplanations: [
+      "산은 물에 녹아 이온화하므로 전류가 흐릅니다.",
+      "산성은 푸른색 리트머스를 붉게 바꿉니다.",
+      "탄산 칼슘(CaCO₃)과 반응하여 CO₂ 기체를 발생시킵니다.",
+      "금속(Mg, Zn 등)과 반응하여 수소(H₂) 기체를 발생시킵니다.",
+      "[정답] 페놀프탈레인 용액을 붉은색으로 바꾸는 것은 염기성입니다. 산성에서는 무색입니다."
+    ]
+  },
+  {
+    id: "b5", level: "beginner", topic: "acidbase",
+    q: "염기성 수용액이 공통적인 성질을 나타내는 까닭은 어떤 이온 때문인가?",
+    choices: ["수소 이온(H⁺)", "수산화 이온(OH⁻)", "나트륨 이온(Na⁺)", "염화 이온(Cl⁻)", "암모늄 이온(NH₄⁺)"],
+    answer: 1,
+    explanation: "염기는 물에 녹아 수산화 이온(OH⁻)을 내놓는 물질이며, 염기성은 OH⁻ 때문에 나타납니다.",
+    choiceExplanations: [
+      "수소 이온(H⁺)은 산성을 나타내는 이온입니다.",
+      "[정답] 모든 염기(NaOH, KOH, Ca(OH)₂ 등)는 물에서 OH⁻을 내놓습니다.",
+      "나트륨 이온은 수산화 나트륨에만 있는 양이온입니다.",
+      "염화 이온은 염산 등에서 나오는 음이온입니다.",
+      "암모늄 이온은 암모니아수에만 있는 양이온입니다."
+    ]
+  },
+  {
+    id: "b6", level: "beginner", topic: "acidbase",
+    q: "산의 수소 이온(H⁺)과 염기의 수산화 이온(OH⁻)이 1:1의 개수비로 반응해 물을 생성하는 반응은?",
+    choices: ["연소 반응", "중화 반응", "핵융합 반응", "광합성 반응", "열분해 반응"],
+    answer: 1,
+    explanation: "H⁺ + OH⁻ → H₂O 로 물이 만들어지며 중화열이 발생하는 반응을 중화 반응이라고 합니다.",
+    choiceExplanations: [
+      "연소는 물질이 산소와 빠르게 결합해 열과 빛을 내는 반응입니다.",
+      "[정답] 산과 염기가 만나 물과 염을 생성하는 중화 반응의 정의입니다.",
+      "핵융합은 원자핵이 합쳐지는 반응입니다.",
+      "광합성은 빛에너지를 이용해 포도당을 만드는 반응입니다.",
+      "열분해는 열을 가해 물질을 나누는 반응입니다."
+    ]
+  },
+  {
+    id: "b7", level: "beginner", topic: "energyio",
+    q: "다음 중 반응이 일어날 때 주변으로부터 에너지를 흡수하여 주변 온도가 낮아지는 현상은?",
+    choices: [
+      "손난로를 흔들어 따뜻해진다.",
+      "뷰테인 가스가 연소한다.",
+      "염화 칼슘이 물에 녹는다.",
+      "냉찜질 팩 속 질산 암모늄이 물에 녹는다.",
+      "염산과 수산화 나트륨 수용액이 중화 반응한다."
+    ],
+    answer: 3,
+    explanation: "질산 암모늄이 물에 녹는 반응은 대표적인 흡열 반응으로 주변 에너지를 흡수해 온도가 내려갑니다.",
+    choiceExplanations: [
+      "손난로는 철 가루가 산소와 결합하며 열을 방출하는 발열 반응입니다.",
+      "연소는 대표적인 발열 반응입니다.",
+      "염화 칼슘이 물에 녹을 때는 에너지를 방출해 따뜻해집니다(20℃ → 25℃).",
+      "[정답] 질산 암모늄의 용해는 흡열 반응이므로 냉찜질 팩에 이용됩니다.",
+      "중화 반응은 중화열이 발생하는 발열 반응입니다."
+    ]
+  },
+  {
+    id: "b8", level: "beginner", topic: "energyio",
+    q: "가열 장치 없이 음식을 조리하는 발열 도시락에서 물과 반응해 열에너지를 방출하는 물질은?",
+    choices: ["질산 암모늄", "수산화 바륨", "산화 칼슘", "드라이아이스", "탄산 칼슘"],
+    answer: 2,
+    explanation: "교과서 p.58 탐구에서 산화 칼슘(CaO)과 물이 반응하면 열을 방출해 달걀찜 등을 조리할 수 있습니다.",
+    choiceExplanations: [
+      "질산 암모늄은 물에 녹을 때 열을 흡수하는 냉찜질 팩 재료입니다.",
+      "수산화 바륨은 염화 암모늄과 반응해 열을 흡수합니다.",
+      "[정답] 산화 칼슘 + 물 반응은 대표적인 발열 반응입니다.",
+      "드라이아이스는 승화하며 열을 흡수해 차갑게 유지합니다.",
+      "탄산 칼슘은 산과 반응해 이산화 탄소를 내는 물질입니다."
+    ]
+  },
+  {
+    id: "b9", level: "beginner", topic: "earth",
+    q: "지구에 대기가 없을 때보다 대기가 있을 때 지구의 평균 기온이 높게 유지되는 현상은?",
+    choices: ["지구 온난화", "온실 효과", "사막화", "엘니뇨", "열수지 감소"],
+    answer: 1,
+    explanation: "대기 중 온실 기체가 지구 복사 에너지를 흡수했다가 지표로 다시 방출해 기온을 높게 유지하는 것이 온실 효과입니다.",
+    choiceExplanations: [
+      "지구 온난화는 온실 효과가 '강화'되어 평균 기온이 계속 상승하는 현상입니다.",
+      "[정답] 대기 덕분에 지구의 평균 기온이 높게 유지되는 자연적 현상이 온실 효과입니다.",
+      "사막화는 토지가 황폐해져 사막으로 변하는 현상입니다.",
+      "엘니뇨는 적도 부근 해수 온도가 변하는 현상입니다.",
+      "열수지는 지구가 흡수·방출하는 에너지 양의 관계입니다."
+    ]
+  },
+  {
+    id: "b10", level: "beginner", topic: "earth",
+    q: "지구에서 사막이 주로 위도 30° 부근에 분포하는 까닭을 대기 대순환과 관련지어 옳게 설명한 것은?",
+    choices: [
+      "상승 기류가 형성되어 비가 많이 내리기 때문이다.",
+      "하강 기류가 형성되어 맑고 건조한 날씨가 지속되기 때문이다.",
+      "무역풍이 강하게 불어 수증기가 모두 날아가기 때문이다.",
+      "해수의 용승이 활발하게 일어나기 때문이다.",
+      "태양 복사 에너지가 전혀 도달하지 않기 때문이다."
+    ],
+    answer: 1,
+    explanation: "위도 30° 부근은 대기 대순환에 의해 하강 기류(고기압)가 형성되어 맑고 건조한 날씨가 이어집니다.",
+    choiceExplanations: [
+      "상승 기류는 저기압(적도, 위도 60°)에서 나타나 비가 많이 내립니다.",
+      "[정답] 하강 기류가 형성되면 구름이 소멸해 맑고 건조하므로 사막이 잘 발달합니다.",
+      "무역풍은 적도와 위도 30° 사이에서 부는 바람이지만 사막 분포의 직접 원인은 하강 기류입니다.",
+      "용승은 해수의 수직 이동으로 위도 30° 사막 분포의 주원인이 아닙니다.",
+      "위도 30°는 태양 복사 에너지가 꽤 많이 도달하는 지역입니다."
+    ]
+  },
+  {
+    id: "b11", level: "beginner", topic: "earth",
+    q: "평상시보다 무역풍이 약해져 동태평양 적도 부근 해역의 표층 수온이 높아지는 현상은?",
+    choices: ["라니냐", "엘니뇨", "지구 온난화", "사막화", "대기 대순환"],
+    answer: 1,
+    explanation: "무역풍이 약해지면 서쪽으로 가는 따뜻한 해수의 흐름과 동태평양의 찬 해수 용승이 약해져 동태평양 수온이 높아집니다(엘니뇨).",
+    choiceExplanations: [
+      "라니냐는 무역풍이 평상시보다 강해져 동태평양 수온이 더 낮아지는 현상입니다.",
+      "[정답] 무역풍 약화 → 동태평양 표층 수온 상승은 엘니뇨의 정의입니다.",
+      "지구 온난화는 온실 기체 증가로 지구 전체 평균 기온이 오르는 현상입니다.",
+      "사막화는 사막 주변 초원이 황폐해지는 현상입니다.",
+      "대기 대순환은 지구 규모 바람의 순환입니다."
+    ]
+  },
+  {
+    id: "b12", level: "beginner", topic: "elec",
+    q: "태양의 중심부에서 태양 에너지가 생성되는 반응은 무엇인가?",
+    choices: ["우라늄 핵분열 반응", "화석 연료 연소 반응", "수소 핵융합 반응", "전자기 유도 반응", "중화 반응"],
+    answer: 2,
+    explanation: "태양 중심부(약 1500만 K)에서는 수소 원자핵 4개가 융합해 헬륨 원자핵 1개가 되는 수소 핵융합 반응이 일어납니다.",
+    choiceExplanations: [
+      "핵분열은 지구의 원자력 발전소에서 이용합니다.",
+      "과거엔 석탄 연소라 생각했으나 수천 년 이상 에너지를 낼 수 없습니다.",
+      "[정답] 수소 핵융합 반응 과정에서 줄어든 질량이 막대한 에너지로 전환됩니다.",
+      "전자기 유도는 발전기에서 전기를 만드는 원리입니다.",
+      "중화 반응은 산과 염기의 반응입니다."
+    ]
+  },
+  {
+    id: "b13", level: "beginner", topic: "elec",
+    q: "코일을 통과하는 자기장의 세기가 변할 때 코일에 전류가 유도되어 흐르는 현상은?",
+    choices: ["열수지 평형", "전자기 유도", "에너지 보존", "질량 결손", "압전 효과"],
+    answer: 1,
+    explanation: "코일과 자석의 상대 운동으로 코일 내부 자기장의 세기가 변하면 유도 전류가 흐르는 전자기 유도 현상이 일어납니다.",
+    choiceExplanations: [
+      "열수지 평형은 지구의 복사 에너지 출입 균형입니다.",
+      "[정답] 발전기의 핵심 작동 원리인 전자기 유도의 정의입니다.",
+      "에너지 보존은 전환 전후 에너지 총량이 같다는 법칙입니다.",
+      "질량 결손은 핵반응에서 질량이 줄어드는 현상입니다.",
+      "압전 효과는 압력을 가해 전기를 얻는 현상입니다."
+    ]
+  },
+  {
+    id: "b14", level: "beginner", topic: "elec",
+    q: "에너지 효율(%)을 구하는 식으로 옳은 것은?",
+    choices: [
+      "(공급한 전체 에너지 / 유용하게 사용한 에너지) × 100",
+      "(유용하게 사용한 에너지 / 공급한 전체 에너지) × 100",
+      "(버려진 열에너지 / 공급한 전체 에너지) × 100",
+      "(공급한 전체 에너지 - 버려진 에너지) × 100",
+      "(유용하게 사용한 에너지 × 버려진 에너지) × 100"
+    ],
+    answer: 1,
+    explanation: "에너지 효율은 공급한 전체 에너지 중에서 유용하게 사용한 에너지가 차지하는 비율(%)입니다.",
+    choiceExplanations: [
+      "분자와 분모가 바뀌었습니다.",
+      "[정답] 에너지 효율(%) = (유용하게 사용한 에너지 / 공급한 전체 에너지) × 100 입니다.",
+      "버려진 에너지를 넣으면 손실률이 됩니다.",
+      "비율이 아니라 단순 차이에 100을 곱한 잘못된 식입니다.",
+      "잘못된 식입니다."
+    ]
+  },
+  {
+    id: "b15", level: "beginner", topic: "future",
+    q: "감염병 자가 진단 도구(신속항원검사)에 활용되는 과학 원리로 가장 적절한 것은?",
+    choices: [
+      "핵산의 증폭(PCR)",
+      "인체의 방어 작용(항원-항체 반응)",
+      "전자기 유도 현상",
+      "수소 핵융합 반응",
+      "물의 상태 변화"
+    ],
+    answer: 1,
+    explanation: "자가 진단 도구는 병원체의 특정 단백질(항원)에 결합하는 항체를 이용한 항원-항체 반응(단백질 이용)을 활용합니다.",
+    choiceExplanations: [
+      "핵산 증폭(PCR)은 정밀 검사에 쓰이지만 자가 진단 키트 원리는 아닙니다.",
+      "[정답] 교과서 p.130~132에 나온 단백질(항원-항체) 이용 진단 기술입니다.",
+      "전자기 유도는 발전기 원리입니다.",
+      "핵융합은 태양 에너지 원리입니다.",
+      "해당 없습니다."
+    ]
+  },
+  {
+    id: "b16", level: "beginner", topic: "future",
+    q: "빅데이터의 활용과 특징에 대한 설명으로 옳지 않은 것은?",
+    choices: [
+      "일기 예보에서 태풍의 경로 예측에 활용된다.",
+      "저장하고 분석하는 데 슈퍼컴퓨터와 인공지능이 이용된다.",
+      "기존 약물·화학 물질 빅데이터로 신약 개발 기간을 줄일 수 있다.",
+      "전문 분야에서만 활용되고 일상생활에서는 활용되지 않는다.",
+      "수집 과정에서 개인 정보 유출이나 편향된 정보 수집에 주의해야 한다."
+    ],
+    answer: 3,
+    explanation: "빅데이터는 길 안내 서비스, 인공지능 번역기, 상품 추천 등 일상생활에서도 매우 활발하게 활용됩니다.",
+    choiceExplanations: [
+      "많은 기상 데이터를 분석해 태풍 경로를 더 정확히 예측합니다.",
+      "방대한 양이므로 슈퍼컴퓨터와 AI를 활용합니다.",
+      "기존 약물·화학 물질 빅데이터 분석으로 신약 개발을 단축할 수 있습니다.",
+      "[정답] 교과서 p.135/140 확인 문제처럼 일상생활(번역, 네비게이션, 쇼핑 등)에서도 널리 활용됩니다.",
+      "개인 정보 유출과 부정확/편향 정보 수집이 대표적 문제점입니다."
+    ]
+  },
+
+  // -------------------- [중수: 쉬운 교과서·평가문제집 14문항] --------------------
+  {
+    id: "i1", level: "intermediate", topic: "redox",
+    q: "다음 화학 반응식 중 산화와 환원이 일어나는 반응이 아닌 것은?",
+    choices: [
+      "2Mg + O₂ → 2MgO",
+      "Fe₂O₃ + 3CO → 2Fe + 3CO₂",
+      "Na⁺ + Cl⁻ → NaCl",
+      "2C₄H₁₀ + 13O₂ → 8CO₂ + 10H₂O",
+      "CuO + CO → Cu + CO₂"
+    ],
+    answer: 2,
+    explanation: "학습지 주제16 핵심 포인트! Na⁺과 Cl⁻이 이미 이온인 상태에서 결합하는 것은 전자 이동이나 산소 이동이 없으므로 산화환원 반응이 아닙니다.",
+    choiceExplanations: [
+      "Mg이 전자를 잃어 산화되고 O₂가 전자를 얻어 환원됩니다.",
+      "철의 제련 반응으로 Fe₂O₃는 환원되고 CO는 산화됩니다.",
+      "[정답] 이미 형성된 양이온과 음이온이 정전기적 인력으로 결합만 하므로 전자의 이동이 없습니다.",
+      "뷰테인의 연소는 대표적인 산화환원 반응입니다.",
+      "구리판 속불꽃 반응으로 CuO는 환원되고 CO는 산화됩니다."
+    ]
+  },
+  {
+    id: "i2", level: "intermediate", topic: "redox",
+    q: "금속 구리(Cu)를 질산 은(AgNO₃) 수용액에 넣었을 때의 변화로 옳은 것만을 <보기>에서 고른 것은?\n[보기] ㄱ. 구리가 전자를 잃고 산화된다.  ㄴ. 은 이온(Ag⁺)이 전자를 얻어 석출된다.  ㄷ. 수용액이 푸른색이 되는 것은 질산 이온(NO₃⁻) 때문이다.",
+    choices: ["ㄱ", "ㄷ", "ㄱ, ㄴ", "ㄴ, ㄷ", "ㄱ, ㄴ, ㄷ"],
+    answer: 2,
+    explanation: "Cu + 2Ag⁺ → Cu²⁺ + 2Ag 반응에서 구리는 산화되고 은 이온은 환원됩니다. 푸른색은 구리 이온(Cu²⁺) 때문입니다.",
+    choiceExplanations: [
+      "ㄴ도 옳은 설명입니다.",
+      "ㄷ은 틀린 설명입니다.",
+      "[정답] ㄱ(Cu → Cu²⁺ + 2e⁻ 산화), ㄴ(Ag⁺ + e⁻ → Ag 환원 석출)이 모두 맞습니다.",
+      "ㄷ에서 푸른색의 원인은 NO₃⁻이 아니라 구리 이온(Cu²⁺)입니다.",
+      "ㄷ이 틀렸습니다."
+    ]
+  },
+  {
+    id: "i3", level: "intermediate", topic: "acidbase",
+    q: "다음 중 산과 염기의 이온화식이 옳게 짝 지어지지 않은 것은?",
+    choices: [
+      "HCl → H⁺ + Cl⁻",
+      "H₂SO₄ → 2H⁺ + SO₄²⁻",
+      "CH₃COOH → H⁺ + CH₃COO⁻",
+      "Ca(OH)₂ → Ca²⁺ + OH⁻",
+      "NH₄OH → NH₄⁺ + OH⁻"
+    ],
+    answer: 3,
+    explanation: "수산화 칼슘(Ca(OH)₂)은 칼슘 이온(Ca²⁺) 1개와 수산화 이온(OH⁻) 2개로 이온화합니다.",
+    choiceExplanations: [
+      "염산은 1가 산으로 H⁺ 1개와 Cl⁻ 1개로 이온화합니다.",
+      "황산은 2가 산으로 2H⁺와 SO₄²⁻로 이온화합니다.",
+      "아세트산은 H⁺과 CH₃COO⁻로 이온화합니다.",
+      "[정답] Ca(OH)₂ → Ca²⁺ + 2OH⁻ 가 옳은 이온화식입니다(OH⁻ 계수 2 누락).",
+      "암모니아수는 NH₄⁺과 OH⁻로 이온화합니다."
+    ]
+  },
+  {
+    id: "i4", level: "intermediate", topic: "acidbase",
+    q: "이름표가 없는 두 비커에 각각 묽은 염산과 수산화 나트륨 수용액이 들어 있다. 두 용액을 구별하는 방법으로 옳지 않은 것은?",
+    choices: [
+      "BTB 용액을 떨어뜨려 색 변화를 본다.",
+      "달걀 껍데기를 넣어 기체 발생 여부를 본다.",
+      "간이 전기 전도성 측정기로 전류가 흐르는지 확인한다.",
+      "페놀프탈레인 용액을 떨어뜨려 색 변화를 본다.",
+      "마그네슘 리본을 넣어 수소 기체 발생 여부를 본다."
+    ],
+    answer: 2,
+    explanation: "산과 염기 수용액은 모두 이온이 존재하므로 전류가 흐릅니다. 따라서 전기 전도성만으로는 두 용액을 구별할 수 없습니다.",
+    choiceExplanations: [
+      "염산은 노란색, 수산화 나트륨은 파란색으로 구별됩니다.",
+      "염산에서만 탄산 칼슘과 반응해 이산화 탄소 기체가 발생합니다.",
+      "[정답] 산과 염기 모두 전해질이므로 둘 다 전류가 흘러 구별할 수 없습니다.",
+      "수산화 나트륨에서만 붉은색으로 변합니다.",
+      "염산에서만 수소 기체가 발생합니다."
+    ]
+  },
+  {
+    id: "i5", level: "intermediate", topic: "acidbase",
+    q: "질산 칼륨 수용액을 적신 붉은색 리트머스 종이 가운데에 수산화 나트륨 수용액을 적신 실을 올리고 전류를 흘려주었다. 이에 대한 설명으로 옳은 것은?",
+    choices: [
+      "붉은색 리트머스 종이가 (-)극 쪽으로 푸르게 변한다.",
+      "염기성을 나타내는 이온은 양이온이다.",
+      "나트륨 이온(Na⁺)이 (+)극 쪽으로 이동해 푸르게 변한다.",
+      "수산화 이온(OH⁻)이 (+)극 쪽으로 이동해 푸르게 변한다.",
+      "질산 칼륨 수용액은 전류를 차단하기 위해 적신다."
+    ],
+    answer: 3,
+    explanation: "염기성을 나타내는 수산화 이온(OH⁻)은 음이온이므로 (+)극 쪽으로 이동하며 붉은색 리트머스 종이를 푸르게 변화시킵니다.",
+    choiceExplanations: [
+      "OH⁻은 음이온이므로 (+)극 쪽으로 이동합니다.",
+      "염기성을 나타내는 이온은 음이온(OH⁻)입니다.",
+      "Na⁺은 양이온이라 (-)극으로 이동하며, 리트머스 색을 바꾸지 못합니다.",
+      "[정답] OH⁻이 (+)극으로 이동하면서 (+)극 쪽이 푸르게 변합니다.",
+      "질산 칼륨 수용액은 전류가 잘 흐르게 하는 전해질 역할입니다."
+    ]
+  },
+  {
+    id: "i6", level: "intermediate", topic: "energyio",
+    q: "다음 (가)~(다) 중 에너지를 방출하는 현상만을 있는 대로 고른 것은?\n(가) 바닷물이 증발한다.  (나) 생명체가 세포 호흡을 한다.  (다) 산화 칼슘과 물이 반응한다.",
+    choices: ["(가)", "(나)", "(가), (다)", "(나), (다)", "(가), (나), (다)"],
+    answer: 3,
+    explanation: "교과서 p.62 5번 문제! 증발(액체→기체)은 흡열이고, 세포 호흡과 산화 칼슘+물 반응은 발열(에너지 방출)입니다.",
+    choiceExplanations: [
+      "(가) 물이 수증기로 증발할 때는 열에너지를 흡수합니다.",
+      "(다)도 발열 반응입니다.",
+      "(가)는 흡열입니다.",
+      "[정답] 세포 호흡(나)과 산화 칼슘+물 반응(다)은 주변으로 에너지를 방출합니다.",
+      "(가)가 흡열이라 제외됩니다."
+    ]
+  },
+  {
+    id: "i7", level: "intermediate", topic: "energyio",
+    q: "냉장고나 에어컨에서 냉매가 기화할 때 주변이 시원해지는 것과 같은 원리로 일어나는 현상은?",
+    choices: [
+      "손난로 속 철 가루의 산화",
+      "빵 반죽을 구울 때 탄산수소 나트륨의 분해",
+      "이글루 안에 물을 뿌려 얼릴 때",
+      "수증기가 응결해 구름이 될 때",
+      "산과 염기의 중화 반응"
+    ],
+    answer: 1,
+    explanation: "냉매의 기화는 에너지를 흡수(흡열)하는 현상입니다. 빵 반죽 속 탄산수소 나트륨이 열을 흡수해 분해되는 것도 흡열입니다.",
+    choiceExplanations: [
+      "철 가루의 산화는 발열입니다.",
+      "[정답] 탄산수소 나트륨의 분해는 에너지를 흡수해 기체(CO₂)가 발생하며 빵을 부풀게 합니다.",
+      "물이 얼 때(응고)는 열을 방출(발열)해 이글루 내부가 따뜻해집니다.",
+      "수증기가 물로 응결할 때는 열에너지를 방출합니다.",
+      "중화 반응은 중화열을 방출합니다."
+    ]
+  },
+  {
+    id: "i8", level: "intermediate", topic: "earth",
+    q: "평형 상태를 이루고 있는 지구 열수지(태양 복사 100 기준)에서 지표가 흡수하는 총 에너지양과 대기가 흡수하는 총 에너지양의 합을 옳게 짝 지은 것은?",
+    choices: ["지표: 50, 대기: 20", "지표: 144, 대기: 152", "지표: 144, 대기: 132", "지표: 100, 대기: 100", "지표: 70, 대기: 58"],
+    answer: 1,
+    explanation: "교과서 p.84 표! 지표 유입 = 태양직접(50) + 대기재방출(94) = 144, 대기 유입 = 태양직접(20) + 지표방출흡수(132) = 152입니다.",
+    choiceExplanations: [
+      "50과 20은 태양 복사 에너지만 직접 흡수한 양입니다(재방출/지구복사 제외).",
+      "[정답] 지표(50+94=144), 대기(20+132=152)가 정확히 유출량(144, 152)과 평형을 이룹니다.",
+      "대기는 태양 복사 20도 흡수하므로 132+20=152입니다.",
+      "100은 우주 전체 기준의 유입/유출량입니다.",
+      "70은 지구 복사 우주 방출 총량, 58은 대기의 우주 방출량입니다."
+    ]
+  },
+  {
+    id: "i9", level: "intermediate", topic: "earth",
+    q: "대기 중 이산화 탄소 농도가 증가할 때 지구 열수지 변화에 대한 설명으로 옳은 것은?",
+    choices: [
+      "대기가 흡수하는 지구 복사 에너지양이 감소한다.",
+      "대기가 지표로 재방출하는 에너지양이 감소한다.",
+      "지표가 다시 흡수하는 에너지양이 증가해 지표 온도가 상승한다.",
+      "우주로 방출되는 에너지양이 즉시 급증해 기온이 내려간다.",
+      "반사율이 30%에서 0%로 줄어든다."
+    ],
+    answer: 2,
+    explanation: "CO₂ 증가 → 대기가 흡수하는 에너지(>132) 증가 → 지표로 방출하는 에너지(>94) 증가 → 지표 재흡수 증가 → 지표 온도 상승.",
+    choiceExplanations: [
+      "온실 기체가 늘면 대기가 흡수하는 지구 복사 에너지가 증가합니다.",
+      "대기가 흡수한 만큼 지표로 재방출하는 양도 증가합니다.",
+      "[정답] 교과서 p.84 탐구 결론 그대로, 재방출 증가로 지표 온도가 상승합니다.",
+      "온난화로 인해 일시적으로 우주 방출이 줄었다가 높은 온도에서 다시 평형을 이룹니다.",
+      "반사율과는 직접 관련이 없습니다."
+    ]
+  },
+  {
+    id: "i10", level: "intermediate", topic: "earth",
+    q: "엘니뇨가 발생했을 때 태평양 적도 부근 해역에서 나타나는 현상으로 옳은 것은?",
+    choices: [
+      "서태평양 적도 해역의 강수량이 평소보다 증가한다.",
+      "동태평양 적도 해역에 하강 기류가 발달한다.",
+      "서태평양 적도 해역의 따뜻한 해수층 두께가 두꺼워진다.",
+      "동태평양 적도 해역에서 홍수 피해가 발생할 수 있다.",
+      "무역풍의 풍속이 평상시보다 강해진다."
+    ],
+    answer: 3,
+    explanation: "엘니뇨 시 동태평양은 수온이 상승하여 상승 기류가 발달하고 구름이 많아져 강수량이 증가(홍수)합니다.",
+    choiceExplanations: [
+      "서태평양은 수온이 낮아져 하강 기류가 형성되고 가뭄/산불이 발생합니다.",
+      "동태평양에는 상승 기류가 발달합니다.",
+      "서태평양의 따뜻한 해수층 두께는 평상시보다 얇아집니다.",
+      "[정답] 동태평양 수온 상승 → 상승 기류 → 강수량 증가(홍수)가 발생합니다.",
+      "엘니뇨는 무역풍이 약화될 때 발생합니다."
+    ]
+  },
+  {
+    id: "i11", level: "intermediate", topic: "elec",
+    q: "화력 발전과 핵발전에 대한 비교 설명으로 옳지 않은 것은?",
+    choices: [
+      "두 발전 방식 모두 증기를 이용해 터빈을 회전시킨다.",
+      "두 발전 방식 모두 발전기에서 전자기 유도 원리로 전기를 생산한다.",
+      "화력 발전은 화학 에너지가 열에너지로 전환된다.",
+      "핵발전은 우라늄의 핵융합 반응을 이용해 물을 끓인다.",
+      "화력 발전은 온실 기체를 배출하고, 핵발전은 방사성 폐기물 관리가 필요하다."
+    ],
+    answer: 3,
+    explanation: "핵발전소는 우라늄의 '핵분열' 반응을 이용합니다(태양이 핵융합!).",
+    choiceExplanations: [
+      "보일러/원자로에서 물을 끓여 고온·고압 증기로 터빈을 돌립니다.",
+      "터빈이 발전기의 자석을 돌려 전자기 유도로 전기 에너지를 만듭니다.",
+      "화석 연료의 화학 에너지가 연소를 통해 열에너지로 바뀝니다.",
+      "[정답] 핵발전은 핵융합이 아니라 '핵분열'을 이용합니다.",
+      "화력 발전의 온실기체/대기오염, 핵발전의 방사선/폐기물 문제점은 정확합니다."
+    ]
+  },
+  {
+    id: "i12", level: "intermediate", topic: "elec",
+    q: "다음 신재생 에너지 발전 방식 중 터빈을 사용하지 않고 전기 에너지를 생산하는 것만을 고른 것은?\n(가) 태양광 발전  (나) 풍력 발전  (다) 조력 발전  (라) 연료전지",
+    choices: ["(가), (나)", "(가), (라)", "(나), (다)", "(다), (라)", "(가), (다)"],
+    answer: 1,
+    explanation: "학습지 주제21 표! 태양광 발전(반도체 빛에너지 직접 전환)과 연료전지(수소·산소 화학 반응)는 터빈을 돌리지 않습니다.",
+    choiceExplanations: [
+      "풍력 발전은 바람으로 터빈을 돌립니다.",
+      "[정답] 태양광 발전과 연료전지 두 가지만 터빈(X)입니다.",
+      "풍력과 조력 모두 터빈을 돌립니다.",
+      "조력 발전은 밀물과 썰물의 높이차로 터빈을 돌립니다.",
+      "조력 발전은 터빈을 사용합니다."
+    ]
+  },
+  {
+    id: "i13", level: "intermediate", topic: "elec",
+    q: "전기 자동차 (가)에 600 J의 전기 에너지를 공급해 바퀴가 움직일 때 300 J을 사용했고, (나)에는 500 J을 공급해 400 J을 사용했다. 이에 대한 설명으로 옳은 것은?",
+    choices: [
+      "에너지 효율은 (가)가 (나)보다 높다.",
+      "(가)의 에너지 효율은 60%이다.",
+      "(나)에서 열에너지 등으로 버려진 에너지는 100 J이다.",
+      "(가)와 (나) 모두 에너지 보존 법칙이 성립하지 않는다.",
+      "열에너지로 손실되는 비율이 높을수록 에너지 효율이 높다."
+    ],
+    answer: 2,
+    explanation: "교과서 p.123 6번 문제! (가) 효율 = 300/600 = 50%, (나) 효율 = 400/500 = 80%, (나) 손실 에너지 = 500 - 400 = 100 J.",
+    choiceExplanations: [
+      "(가)는 50%, (나)는 80%이므로 (나)가 더 높습니다.",
+      "300/600 × 100 = 50%입니다.",
+      "[정답] 공급(500 J) = 유용(400 J) + 손실(100 J)이므로 100 J이 버려집니다.",
+      "에너지는 항상 보존됩니다.",
+      "손실 비율이 높을수록 효율은 낮아집니다."
+    ]
+  },
+  {
+    id: "i14", level: "intermediate", topic: "future",
+    q: "단백질을 이용한 감염병 진단 검사(신속항원검사)와 핵산을 이용한 검사(PCR)를 비교한 설명으로 옳은 것은?",
+    choices: [
+      "단백질 이용 검사는 핵산 이용 검사보다 정확도가 높다.",
+      "핵산 이용 검사는 속도가 빨라 즉시 결과를 확인할 수 있다.",
+      "단백질 이용 검사는 적은 양의 병원체만 있어도 진단할 수 있다.",
+      "핵산 이용 검사는 바이러스의 핵산을 증폭하여 감염 여부를 판단한다.",
+      "신속항원검사는 PCR 검사보다 검사 시간이 오래 걸린다."
+    ],
+    answer: 3,
+    explanation: "학습지 주제21 표! PCR은 적은 양의 병원체도 핵산을 증폭해 정확히 찾아내며, 신속항원은 빠르지만 많은 양의 병원체가 필요합니다.",
+    choiceExplanations: [
+      "정확도는 핵산 이용 검사(PCR)가 더 높습니다.",
+      "속도가 빠른 것은 단백질 이용 검사(신속항원)입니다.",
+      "적은 양으로도 진단 가능한 것은 핵산을 증폭하는 PCR입니다.",
+      "[정답] PCR은 병원체의 핵산을 여러 차례 증폭(복제)하여 확인합니다.",
+      "신속항원검사가 훨씬 빠릅니다."
+    ]
+  },
+
+  // -------------------- [고수: 선생님·수능 중간 난이도 10문항] --------------------
+  {
+    id: "m1", level: "master", topic: "redox",
+    q: "금속 A와 금속 B의 산화·환원 실험에서, A²⁺ 이온이 들어있는 수용액에 금속 B를 넣었더니 금속 A가 석출되고 수용액 속 전체 양이온 수가 감소하였다. 이에 대한 설명으로 옳은 것만을 <보기>에서 고른 것은?\n[보기] ㄱ. 금속 B가 금속 A보다 전자를 잃기 쉽다.  ㄴ. B 이온의 전하량은 +2보다 크다.  ㄷ. B는 전자를 얻어 환원되었다.",
+    choices: ["ㄱ", "ㄷ", "ㄱ, ㄴ", "ㄴ, ㄷ", "ㄱ, ㄴ, ㄷ"],
+    answer: 2,
+    explanation: "양이온 수가 감소하려면 전하량이 더 큰 양이온이 생겨야 합니다(학습지 3쪽 손필기 핵심!). A²⁺ 3개(총 +6)가 석출되고 B³⁺ 2개(총 +6)가 생기는 식입니다.",
+    choiceExplanations: [
+      "ㄴ도 맞습니다.",
+      "ㄷ은 틀렸습니다.",
+      "[정답] B가 녹고 A가 석출되었으므로 B가 이온화되기 쉽고(ㄱ), 총 전하량 보존상 양이온 수가 줄었으니 B 이온의 전하(+3 등)가 A²⁺(+2)보다 큽니다(ㄴ).",
+      "B는 전자를 잃고 산화되었습니다.",
+      "ㄷ이 틀렸습니다."
+    ]
+  },
+  {
+    id: "m2", level: "master", topic: "acidbase",
+    q: "농도와 온도가 같은 묽은 염산(HCl)과 수산화 나트륨(NaOH) 수용액을 표와 같이 혼합하였다.\n(가) HCl 2mL + NaOH 10mL  (나) HCl 4mL + NaOH 8mL  (다) HCl 6mL + NaOH 6mL  (라) HCl 8mL + NaOH 4mL\n이에 대한 설명으로 옳은 것은?",
+    choices: [
+      "생성된 물의 양은 (가)가 가장 많다.",
+      "(나)에 BTB 용액을 넣으면 노란색이 된다.",
+      "(다)의 혼합 용액의 온도가 가장 높다.",
+      "(라)에는 수산화 이온(OH⁻)이 남아 있다.",
+      "전체 이온 수가 가장 적은 혼합 용액은 (가)이다."
+    ],
+    answer: 2,
+    explanation: "교과서 p.52 그림 I-27! 농도가 같은 1가 산과 염기를 총 부피 12mL가 되게 섞었으므로 6mL+6mL인 (다)가 중화점이며 온도가 가장 높습니다.",
+    choiceExplanations: [
+      "생성된 물의 양은 중화점인 (다)가 가장 많습니다.",
+      "(나)는 NaOH가 더 많아 염기성이므로 BTB 용액은 파란색입니다.",
+      "[정답] (다)에서 H⁺과 OH⁻이 가장 많이 반응해 중화열이 최대이므로 최고 온도입니다.",
+      "(라)는 HCl이 더 많아 산성이므로 H⁺이 남아 있습니다.",
+      "모두 1가 산·염기이고 총 부피가 12mL로 같으면 전체 이온 수는 모두 일정합니다."
+    ]
+  },
+  {
+    id: "m3", level: "master", topic: "acidbase",
+    q: "일정량의 묽은 염산(HCl)에 수산화 나트륨(NaOH) 수용액을 조금씩 가할 때, 수용액 속 이온 수 변화에 대한 설명으로 옳은 것은? (단, 모든 이온은 1가 이온이다.)",
+    choices: [
+      "염화 이온(Cl⁻) 수는 점점 증가한다.",
+      "나트륨 이온(Na⁺) 수는 중화점까지 일정하다가 증가한다.",
+      "중화점 이전까지 전체 이온 수는 계속 증가한다.",
+      "중화점 이후에는 전체 이온 수가 증가한다.",
+      "생성된 물 분자 수는 중화점 이후에도 계속 증가한다."
+    ],
+    answer: 3,
+    explanation: "일정량 HCl(H⁺, Cl⁻)에 NaOH(Na⁺, OH⁻)를 넣으면, 중화점까지는 들어온 OH⁻이 H⁺을 없애고 Na⁺이 채워져 전체 이온 수가 일정하다가, 중화점 이후부터 Na⁺과 OH⁻이 모두 남아 전체 이온 수가 증가합니다.",
+    choiceExplanations: [
+      "Cl⁻은 구경꾼 이온으로 처음부터 양이 일정합니다.",
+      "Na⁺은 넣는 족족 계속 증가합니다.",
+      "중화점 이전까지는 H⁺ 1개가 사라지고 Na⁺ 1개가 들어오므로 전체 이온 수가 일정합니다.",
+      "[정답] 중화점 이후에는 반응할 H⁺이 없어 Na⁺과 OH⁻이 모두 추가되므로 전체 이온 수가 증가합니다.",
+      "물 분자 수는 중화점까지만 증가하고 이후에는 일정합니다."
+    ]
+  },
+  {
+    id: "m4", level: "master", topic: "earth",
+    q: "우리나라의 계절 길이 변화 (가) 1912~1941년(여름 98일, 겨울 109일)과 (나) 1988~2017년(여름 117일, 겨울 91일)을 비교한 자료이다. (가)와 (나)를 비교한 설명으로 옳은 것은?",
+    choices: [
+      "(가)는 최근 30년, (나)는 과거 30년이다.",
+      "(가) 시기는 (나) 시기보다 대기 중 이산화 탄소 농도가 높았다.",
+      "(나) 시기로 오면서 지구 온난화로 여름이 길어지고 겨울이 짧아졌다.",
+      "(나) 시기는 (가) 시기보다 지구의 평균 기온이 낮았다.",
+      "대기 중 온실 기체 증가와 계절 길이 변화는 무관하다."
+    ],
+    answer: 2,
+    explanation: "교과서 p.93 3번 문제 변형! 지구 온난화가 진행되면서 최근 30년(나)은 과거 30년(가)에 비해 여름이 98일→117일로 길어지고 겨울은 109일→91일로 짧아졌습니다.",
+    choiceExplanations: [
+      "(가)가 과거 30년, (나)가 최근 30년입니다.",
+      "최근인 (나) 시기의 이산화 탄소 농도가 더 높습니다.",
+      "[정답] 기온 상승으로 여름은 길어지고 겨울은 짧아졌습니다.",
+      "(나) 시기의 평균 기온이 더 높습니다.",
+      "온실 기체 증가로 인한 지구 온난화가 핵심 원인입니다."
+    ]
+  },
+  {
+    id: "m5", level: "master", topic: "earth",
+    q: "태평양 적도 부근에서 (가) 평상시와 (나) 엘니뇨 시기를 비교했을 때, 부등호 방향이 옳은 것만을 <보기>에서 고른 것은?\n[보기] ㄱ. 무역풍의 평균 풍속: (가) > (나)  ㄴ. 동태평양 적도 해역의 강수량: (가) < (나)  ㄷ. 서태평양 적도 해역의 표층 수온: (가) < (나)",
+    choices: ["ㄱ", "ㄷ", "ㄱ, ㄴ", "ㄴ, ㄷ", "ㄱ, ㄴ, ㄷ"],
+    answer: 2,
+    explanation: "평상시(가)가 엘니뇨(나)보다 무역풍이 강하고 서태평양 수온이 높습니다. 동태평양 강수량은 엘니뇨(나) 때 더 많습니다.",
+    choiceExplanations: [
+      "ㄴ도 맞습니다.",
+      "ㄷ은 틀렸습니다.",
+      "[정답] 무역풍 풍속은 평상시(가)가 크고(ㄱ), 동태평양 강수량은 엘니뇨(나) 때 큽니다(ㄴ).",
+      "ㄷ에서 서태평양 표층 수온은 평상시(가)가 엘니뇨(나)보다 높습니다: (가) > (나).",
+      "ㄷ이 틀렸습니다."
+    ]
+  },
+  {
+    id: "m6", level: "master", topic: "elec",
+    q: "학습지 주제21 발전기 작동 원리에서 사각형 코일이 자기장 속에서 회전할 때, 회전각이 90°인 순간에 대한 설명으로 옳은 것은?",
+    choices: [
+      "위에서 본 코일이 가장 넓은 사각형 모양이다.",
+      "전구의 밝기가 가장 밝다.",
+      "전류가 순간적으로 흐르지 않으며, 90°를 지나면 전류 방향이 반대로 바뀐다.",
+      "코일을 통과하는 자기장의 세기 변화가 최대이다.",
+      "도선 왼쪽의 전류는 아래 방향으로 강하게 흐른다."
+    ],
+    answer: 2,
+    explanation: "학습지 13쪽 표! 회전각 0°·180°일 때 전구가 가장 밝고, 90°일 때는 위에서 보면 한 줄로 보이며 순간적으로 전류가 0(꺼짐)이 되고 이후 전류 방향이 반대로 바뀝니다.",
+    choiceExplanations: [
+      "가장 넓은 사각형은 0°와 180°일 때입니다. 90°는 한 줄로 보입니다.",
+      "90°에서는 전구가 꺼집니다.",
+      "[정답] 0°~45°에서 아래로 흐르던 전류가 90°에서 '없음'이 되었다가 135°~180°에서는 '위로' 반전됩니다.",
+      "자기장 세기 변화가 0(순간)이므로 전류가 흐르지 않습니다.",
+      "90°에서는 전류가 흐르지 않습니다."
+    ]
+  },
+  {
+    id: "m7", level: "master", topic: "elec",
+    q: "코일 위에서 막대자석의 N극을 가까이할 때 검류계 바늘이 오른쪽으로 움직였다. 검류계 바늘이 왼쪽으로 움직이는 경우만을 <보기>에서 고른 것은?\n[보기] ㄱ. 자석의 N극을 코일에서 멀리할 때  ㄴ. 자석의 S극을 코일에 가까이할 때  ㄷ. 자석을 정지시키고 코일을 자석의 N극에 가까이할 때",
+    choices: ["ㄱ", "ㄷ", "ㄱ, ㄴ", "ㄴ, ㄷ", "ㄱ, ㄴ, ㄷ"],
+    answer: 2,
+    explanation: "N극을 가까이할 때와 같은 효과(자기장 증가)면 오른쪽, 반대 효과(N극 멀리 또는 S극 가까이)면 왼쪽으로 전류가 흐릅니다.",
+    choiceExplanations: [
+      "ㄴ도 왼쪽입니다.",
+      "ㄷ은 N극을 코일에 가까이할 때와 상대 운동이 같으므로 오른쪽으로 움직입니다.",
+      "[정답] ㄱ(N극 멀리)과 ㄴ(S극 가까이) 모두 N극 접근과 반대 방향의 자기장 변화이므로 전류 방향이 반대(왼쪽)입니다.",
+      "ㄷ은 오른쪽입니다.",
+      "ㄷ이 다릅니다."
+    ]
+  },
+  {
+    id: "m8", level: "master", topic: "elec",
+    q: "열기관이 고열원으로부터 500 J의 열에너지를 흡수하여 150 J의 일을 하고 저열원으로 나머지 열을 방출하였다. 이 열기관의 에너지 효율(%)은?",
+    choices: ["15%", "30%", "35%", "70%", "85%"],
+    answer: 1,
+    explanation: "공급한 열에너지 Q₁ = 500 J, 유용한 일 W = 150 J이므로 효율 = (150 / 500) × 100 = 30%입니다.",
+    choiceExplanations: [
+      "150/1000으로 계산한 오답입니다.",
+      "[정답] (150 / 500) × 100 = 30%입니다. 저열원으로 방출된 열 Q₂는 350 J입니다.",
+      "단순 수치 혼동입니다.",
+      "70%는 저열원으로 버려진 열의 비율(350/500)입니다.",
+      "잘못된 계산입니다."
+    ]
+  },
+  {
+    id: "m9", level: "master", topic: "future",
+    q: "교과서 p.132~133 감염병 진단 탐구에서, 사람 1~4의 검사 결과가 다음과 같았다.\n- 4홈판 단백질 검사(포획 항체+시료+검출 시약+반응물): 홈1(음성 표준: 변화없음), 홈2(양성 표준: 색 변화), 홈3(사람1: 색 변화), 홈4(사람2: 변화없음)\n- PCR 핵산 증폭 그래프: 사람3(증폭 횟수에 따라 핵산 양 급증), 사람4(증폭해도 0 유지)\n감염병에 걸린 사람만을 옳게 짝 지은 것은?",
+    choices: ["사람 1, 사람 3", "사람 1, 사람 4", "사람 2, 사람 3", "사람 2, 사람 4", "사람 1만 감염"],
+    answer: 0,
+    explanation: "단백질 검사에서 양성 표준(홈2)과 같이 색이 변한 사람 1이 양성이고, PCR에서 핵산이 증폭된 사람 3이 양성입니다.",
+    choiceExplanations: [
+      "[정답] 사람 1(색 변화 = 항원 존재)과 사람 3(핵산 증폭 = 병원체 유전자 존재)이 감염자입니다.",
+      "사람 4는 증폭이 안 되었으므로 음성입니다.",
+      "사람 2는 색 변화가 없어 음성입니다.",
+      "사람 2, 4 모두 음성입니다.",
+      "사람 3도 양성입니다."
+    ]
+  },
+  {
+    id: "m10", level: "master", topic: "energyio",
+    q: "고체 드라이아이스가 기체 이산화 탄소로 승화할 때와 수증기가 물로 응결할 때의 에너지 출입 및 물질의 안정성 변화로 옳은 것은?",
+    choices: [
+      "드라이아이스 승화: 발열 / 에너지 높아짐",
+      "드라이아이스 승화: 흡열 / 분자 간 결합이 끊어지며 에너지 높아짐",
+      "수증기 응결: 흡열 / 주변 온도 낮아짐",
+      "수증기 응결: 발열 / 물질이 불안정해짐",
+      "두 변화 모두 에너지 출입이 없다."
+    ],
+    answer: 1,
+    explanation: "학습지 주제18 필기! 물질은 에너지가 낮을수록 안정합니다. 고체→기체(승화)는 결합이 끊어지며 에너지를 흡수(흡열)하므로 에너지가 높아지고, 기체→액체(응결)는 발열하며 에너지가 낮아집니다.",
+    choiceExplanations: [
+      "승화는 흡열 반응입니다.",
+      "[정답] 결합이 끊어질 때 에너지를 흡수(흡열)하고 물질의 에너지는 높아집니다.",
+      "응결은 발열이므로 주변 온도가 높아집니다.",
+      "에너지를 방출하면 물질의 에너지가 낮아져 더 안정해집니다.",
+      "상태 변화에는 항상 에너지 출입이 따릅니다."
+    ]
+  },
+
+  // -------------------- [신: 수능 상급·킬러 8문항] --------------------
+  {
+    id: "g1", level: "god", topic: "redox",
+    q: "[킬러] 학습지 주제16 문제! A²⁺ 이온 9N개가 들어 있는 수용액에 금속 B를 xN개 넣어 반응을 완결시켰더니, 수용액에 A²⁺ aN개와 B³⁺ 4N개가 존재하였다. x와 a의 합(x + a)은? (단, 반응 중 음이온은 반응하지 않는다.)",
+    choices: ["5", "6", "7", "8", "9"],
+    answer: 2,
+    explanation: "수용액의 총 전하량 보존! 처음 A²⁺ 9N개의 총 전하량은 +18N. 반응 후 B³⁺ 4N개의 전하량은 +12N이므로, 남은 A²⁺의 전하량은 +6N이어야 합니다. 따라서 남은 A²⁺는 3N개(a=3), 녹아 들어간 B는 4N개(x=4)입니다. x + a = 7.",
+    choiceExplanations: [
+      "x=4, a=1이면 총 전하량이 +12N+2N=+14N으로 보존되지 않습니다.",
+      "x=4, a=2이면 +16N으로 맞지 않습니다.",
+      "[정답] 총 전하량 +18N = 2aN + 3(4N) → 2a = 6 → a = 3. 녹은 B는 4N개이므로 x = 4. 따라서 x + a = 7.",
+      "계산 오류입니다.",
+      "계산 오류입니다."
+    ]
+  },
+  {
+    id: "g2", level: "god", topic: "redox",
+    q: "[킬러] XClₐ 수용액에 금속 Y를 넣어 반응을 완결시켰을 때, 반응 전 수용액에는 양이온(□) 3개와 음이온(●) 6개가 있었고, 반응 후에는 새로운 양이온(▲) 2개와 음이온(●) 6개가 남았다. 양이온 X와 Y의 전하량 비(a : b)는?",
+    choices: ["1 : 2", "2 : 1", "2 : 3", "3 : 2", "1 : 3"],
+    answer: 2,
+    explanation: "학습지 주제16 3쪽 이온 모형 문제! 구경꾼 이온 Cl⁻이 6개(총 전하 -6)이므로 반응 전 Xᵃ⁺ 3개의 전하 합이 +6 → a = 2. 반응 후 Yᵇ⁺ 2개의 전하 합이 +6 → b = 3. 따라서 a : b = 2 : 3.",
+    choiceExplanations: [
+      "a=1이면 양이온 3개가 +3이 되어 Cl⁻ 6개(-6)와 전하 균형이 맞지 않습니다.",
+      "전하량 비율이 반대로 되었습니다.",
+      "[정답] 3a = 6 (a=2), 2b = 6 (b=3) 이므로 a : b = 2 : 3 입니다.",
+      "a와 b의 순서가 바뀌었습니다.",
+      "a=1, b=3이면 전하량 보존이 성립하지 않습니다."
+    ]
+  },
+  {
+    id: "g3", level: "god", topic: "acidbase",
+    q: "[킬러] 같은 농도의 묽은 염산(HCl)과 수산화 나트륨(NaOH) 수용액을 부피를 달리해 혼합한 세 용액의 결과이다.\n(가) HCl 10mL + NaOH 20mL\n(나) HCl 20mL + NaOH 10mL\n(다) HCl 15mL + NaOH 15mL\n세 혼합 용액에 대한 설명으로 옳은 것은? (단, 혼합 전 두 수용액의 단위 부피당 이온 수는 같다.)",
+    choices: [
+      "전체 이온 수는 (가) > (다) > (나) 순이다.",
+      "생성된 물 분자 수의 비는 (가) : (나) : (다) = 2 : 2 : 3 이다.",
+      "단위 부피당 전체 이온 수는 (다)가 (가)보다 크다.",
+      "(가)와 (나)를 모두 섞으면 용액은 산성이 된다.",
+      "혼합 용액의 최고 온도는 (가)가 가장 높다."
+    ],
+    answer: 1,
+    explanation: "총 부피가 30mL로 같을 때, 생성된 물은 적은 쪽 부피에 비례하므로 10 : 10 : 15 = 2 : 2 : 3입니다. 전체 이온 수는 과량 쪽 부피(20, 20, 15)에 비례하므로 (가)=(나) > (다)입니다.",
+    choiceExplanations: [
+      "전체 이온 수는 과량 쪽(많은 쪽) 이온 수의 2배이므로 (가)=(나) > (다)입니다.",
+      "[정답] 생성된 물 분자 수는 한계 반응물(적은 쪽 부피)에 비례하므로 10mL : 10mL : 15mL = 2 : 2 : 3 입니다.",
+      "총 부피가 30mL로 같을 때 전체 이온 수는 (가)=(나) > (다)이므로 단위 부피당 이온 수도 (가)=(나) > (다)입니다.",
+      "(가)는 OH⁻ 10mL분 과량, (나)는 H⁺ 10mL분 과량이므로 섞으면 정확히 중성입니다.",
+      "최고 온도는 물이 가장 많이 생성된 중화점 (다)입니다."
+    ]
+  },
+  {
+    id: "g4", level: "god", topic: "earth",
+    q: "[킬러] 학습지 주제19 심화 표! 엘니뇨 시기 (관측값 - 평년값)의 부호로 옳게 짝 지어진 것은?\n[항목] (A) 서태평양(120°E) 해수면 높이  (B) 동태평양(80°W) 등수온선의 깊이  (C) 동태평양(80°W) 적외선 방출 복사 에너지",
+    choices: [
+      "(A) + , (B) + , (C) +",
+      "(A) - , (B) + , (C) -",
+      "(A) - , (B) - , (C) +",
+      "(A) + , (B) - , (C) -",
+      "(A) - , (B) + , (C) +"
+    ],
+    answer: 1,
+    explanation: "학습지 11쪽 표 완벽 정리! 엘니뇨 시 무역풍 약화로 서태평양 해수면은 낮아지고(-), 동태평양은 따뜻한 해수가 몰려 등수온선 깊이가 깊어집니다(+). 동태평양은 구름이 많아져 우주 방출 적외선 복사 에너지는 감소(-)합니다!",
+    choiceExplanations: [
+      "(A) 서태평양 해수면은 평년보다 낮아지므로 (-)입니다.",
+      "[정답] (A) 서태평양 해수면 높이(-), (B) 동태평양 등수온선 깊이(+), (C) 동태평양 적외선 방출 복사 에너지(-)가 정확합니다.",
+      "(B)는 (+), (C)는 (-)입니다.",
+      "모두 반대로 선택했습니다.",
+      "(C) 동태평양은 구름량이 많아져 상층 구름 온도가 낮으므로 적외선 방출 복사 에너지는 (-)입니다."
+    ]
+  },
+  {
+    id: "g5", level: "god", topic: "earth",
+    q: "[킬러] 평형 상태의 지구 열수지(태양 복사 100)에서 지구의 반사율이 30%에서 35%로 증가하고 대기가 흡수하는 태양 복사는 20으로 변함이 없다면, 지표가 직접 흡수하는 태양 복사 에너지는 얼마인가?",
+    choices: ["35", "40", "45", "50", "55"],
+    answer: 2,
+    explanation: "태양 복사 100 = 반사 + 대기흡수 + 지표흡수. 반사가 35가 되고 대기흡수가 20이라면, 지표 직접 흡수는 100 - 35 - 20 = 45입니다.",
+    choiceExplanations: [
+      "반사율 수치 자체입니다.",
+      "계산 오류입니다.",
+      "[정답] 100 - 35(반사) - 20(대기흡수) = 45 입니다.",
+      "반사율이 30%일 때의 지표 흡수량입니다.",
+      "더 큰 값이 될 수 없습니다."
+    ]
+  },
+  {
+    id: "g6", level: "god", topic: "elec",
+    q: "[킬러] 원형 코일이 고정되어 있고 막대자석이 중심축을 따라 위에서 아래로 통과한다. A구간은 위에서 자석의 N극이 코일에 가까워질 때, B구간은 코일 중심에 자석이 정지해 있을 때, C구간은 통과 후 아래로 S극이 코일에서 멀어질 때이다. A, B, C 구간에 대한 설명으로 옳은 것은?",
+    choices: [
+      "A와 C의 전류 방향은 서로 반대이고, B는 전류가 흐른다.",
+      "A와 C의 전류 방향은 서로 같고, B는 전류가 흐르지 않는다.",
+      "A와 C의 전류 방향은 서로 반대이고, B는 전류가 흐르지 않는다.",
+      "A, B, C 모두 같은 방향의 전류가 흐른다.",
+      "C구간에서는 S극이 멀어지므로 전류가 흐르지 않는다."
+    ],
+    answer: 2,
+    explanation: "위에서 N극이 다가올 때(아래향 자기장 증가)와 통과 후 아래로 S극이 멀어질 때(아래향 자기장 감소)는 자기장 변화가 반대이므로 유도 전류 방향이 서로 반대이고, 정지한 B구간은 전류가 흐르지 않습니다.",
+    choiceExplanations: [
+      "B구간에서는 자석이 정지해 있어 자기장 변화가 없으므로 전류가 흐르지 않습니다.",
+      "코일을 통과해 지나가므로 자기장의 증감이 반전되어 전류 방향도 반대가 됩니다.",
+      "[정답] N극이 다가올 때(자기장 증가)와 통과 후 S극이 멀어질 때(자기장 감소)는 자기장 변화가 반대이므로 전류 방향이 반대이고, 정지한 B에서는 전류가 흐르지 않습니다.",
+      "B에서는 전류가 흐르지 않습니다.",
+      "자기장이 감소할 때도 유도 전류는 흐릅니다."
+    ]
+  },
+  {
+    id: "g7", level: "god", topic: "acidbase",
+    q: "[킬러] HCl 10mL에 NaOH 수용액을 가할 때 혼합 용액 속 전체 양이온 수가 다음과 같았다.\n• NaOH 0mL: 2N개  • NaOH 10mL: 2N개  • NaOH 20mL: 4N개\nNaOH 15mL를 넣었을 때 혼합 용액에 존재하는 이온의 종류와 개수의 비로 옳은 것은?",
+    choices: [
+      "Na⁺ : Cl⁻ : OH⁻ = 3 : 2 : 1",
+      "Na⁺ : Cl⁻ : H⁺ = 3 : 2 : 1",
+      "Na⁺ : Cl⁻ : OH⁻ = 2 : 2 : 1",
+      "Na⁺ : Cl⁻ = 1 : 1 (중성)",
+      "Na⁺ : Cl⁻ : OH⁻ = 3 : 3 : 1"
+    ],
+    answer: 0,
+    explanation: "HCl 10mL에 H⁺ 2N, Cl⁻ 2N이 있고 NaOH 10mL에 Na⁺ 2N, OH⁻ 2N이 있으므로, NaOH 15mL에는 Na⁺ 3N, OH⁻ 3N이 들어있습니다. 반응 후 Na⁺=3N, Cl⁻=2N, 남은 OH⁻=1N이므로 3 : 2 : 1 입니다.",
+    choiceExplanations: [
+      "[정답] Na⁺=3N, Cl⁻=2N, 남은 OH⁻=1N 이므로 3 : 2 : 1 입니다.",
+      "15mL는 중화점(10mL)을 지났으므로 염기성(OH⁻ 잔존)입니다.",
+      "Na⁺ 수가 2N이 아니라 3N입니다.",
+      "중화점은 NaOH 10mL일 때입니다.",
+      "Cl⁻은 2N개로 변하지 않습니다."
+    ]
+  },
+  {
+    id: "g8", level: "god", topic: "future",
+    q: "[킬러] 다음은 감염병 진단 검사 (가)와 (나)의 특징이다.\n- (가): 적은 양의 병원체로도 감염 여부를 정확히 판단할 수 있으나 시간이 오래 걸린다.\n- (나): 속도가 빠르고 현장에서 즉시 확인 가능하지만, 일정량 이상의 병원체가 필요하다.\n이에 대한 설명으로 옳은 것만을 <보기>에서 고른 것은?\n[보기] ㄱ. (가)는 병원체의 핵산을 증폭하는 원리를 이용한다.  ㄴ. (나)는 항원-항체 반응을 이용한다.  ㄷ. (가)는 (나)보다 위음성 확률이 높다.",
+    choices: ["ㄱ", "ㄷ", "ㄱ, ㄴ", "ㄴ, ㄷ", "ㄱ, ㄴ, ㄷ"],
+    answer: 2,
+    explanation: "(가)는 PCR(핵산 증폭), (나)는 신속항원검사(단백질 항원-항체)입니다. PCR은 적은 양으로도 검출하므로 위음성 확률이 (나)보다 낮습니다.",
+    choiceExplanations: [
+      "ㄴ도 맞습니다.",
+      "ㄷ은 틀렸습니다.",
+      "[정답] (가)는 PCR(ㄱ), (나)는 신속항원검사(ㄴ)입니다.",
+      "ㄷ에서 초기 감염처럼 병원체 수가 적을 때 놓칠(위음성) 확률은 (나)가 더 높습니다.",
+      "ㄷ이 틀렸습니다."
+    ]
+  },
+
+  // -------------------- [신 등급 혜택1: 중화반응 킬러 랜덤 전용 6문항] --------------------
+  {
+    id: "kn1", level: "killer_neut", topic: "acidbase",
+    q: "[중화반응 킬러] HCl(aq) 10mL에 NaOH(aq)을 가할 때, 가한 NaOH 부피에 따른 혼합 용액 속 [전체 이온 수]가 다음과 같다.\n• NaOH 0mL: 4N개\n• NaOH 10mL: 4N개\n• NaOH 20mL: 8N개\nNaOH 25mL를 가했을 때 혼합 용액 속 존재하는 모든 이온의 개수 비로 옳은 것은?",
+    choices: [
+      "Na⁺ : Cl⁻ : OH⁻ = 5 : 4 : 1",
+      "Na⁺ : Cl⁻ : OH⁻ = 5 : 2 : 3",
+      "Na⁺ : Cl⁻ : OH⁻ = 4 : 4 : 1",
+      "Na⁺ : Cl⁻ : H⁺ = 5 : 4 : 1",
+      "Na⁺ : Cl⁻ : OH⁻ = 3 : 2 : 1"
+    ],
+    answer: 1,
+    explanation: "HCl 10mL에 H⁺ 2N, Cl⁻ 2N (총 4N). NaOH 10mL당 Na⁺ 2N, OH⁻ 2N이므로 25mL에는 Na⁺ 5N, OH⁻ 5N이 들어 있습니다. 반응 후 Na⁺=5N, Cl⁻=2N, OH⁻=3N 이므로 5 : 2 : 3 입니다.",
+    choiceExplanations: [
+      "Cl⁻과 OH⁻ 비율이 잘못되었습니다.",
+      "[정답] 반응 후 Na⁺=5N, Cl⁻=2N, OH⁻=3N → 5 : 2 : 3 입니다.",
+      "NaOH 25mL는 중화점(10mL)을 훨씬 지나 Na⁺이 Cl⁻보다 많습니다.",
+      "염기성이므로 H⁺은 존재하지 않습니다.",
+      "NaOH 15mL일 때의 비율입니다."
+    ]
+  },
+  {
+    id: "kn2", level: "killer_neut", topic: "acidbase",
+    q: "[중화반응 킬러] 농도가 다른 HCl(aq)과 NaOH(aq)을 표와 같이 혼합하였다.\n(가) HCl 10mL + NaOH 20mL → 혼합액: 중성\n(나) HCl 20mL + NaOH 20mL → 혼합액: ( ? )\n(나) 용액에 대한 설명으로 옳은 것은?",
+    choices: [
+      "(나)는 중성이고 생성된 물 분자 수는 (가)의 2배이다.",
+      "(나)는 산성이고 생성된 물 분자 수는 (가)와 같다.",
+      "(나)는 염기성이고 전체 이온 수는 (가)의 2배이다.",
+      "(나)는 산성이고 생성된 물 분자 수는 (가)의 2배이다.",
+      "(나)에 BTB 용액을 넣으면 초록색이 된다."
+    ],
+    answer: 1,
+    explanation: "(가)에서 HCl 10mL와 NaOH 20mL가 완전히 중화되었으므로 같은 부피당 이온 수는 HCl이 NaOH의 2배입니다. (나)는 H⁺ 4N, OH⁻ 2N이므로 산성이며, 생성된 물은 NaOH 20mL분으로 (가)와 같습니다.",
+    choiceExplanations: [
+      "HCl의 농도가 2배이므로 (나)는 산성입니다.",
+      "[정답] HCl 농도가 2배 진하므로 (나)는 H⁺이 남아 산성이며, 한계 반응물인 NaOH가 20mL로 같아 생성된 물의 양은 (가)와 같습니다.",
+      "염기성이 아니라 산성입니다.",
+      "OH⁻의 양이 20mL로 동일하므로 물 분자 수는 증가하지 않습니다.",
+      "산성이므로 BTB 용액은 노란색입니다."
+    ]
+  },
+  {
+    id: "kn3", level: "killer_neut", topic: "acidbase",
+    q: "[중화반응 킬러] HCl 10mL에 NaOH 10mL를 넣었더니 산성이었고, 여기에 KOH 10mL를 추가로 넣었더니 정확히 중성이 되었다. 혼합 후 최종 용액에 존재하는 이온 수의 관계로 항상 옳은 것은?",
+    choices: [
+      "N(Na⁺) = N(K⁺)",
+      "N(Cl⁻) = N(Na⁺) + N(K⁺)",
+      "N(H⁺) = N(OH⁻) > 0",
+      "N(Cl⁻) > N(Na⁺) + N(K⁺)",
+      "N(Na⁺) > N(Cl⁻)"
+    ],
+    answer: 1,
+    explanation: "최종 용액이 중성이므로 H⁺도 없고 OH⁻도 없습니다. 수용액의 전기적 중성(전하량 총합=0)에 의해 양이온(Na⁺, K⁺)의 총 개수와 음이온(Cl⁻)의 총 개수는 반드시 같습니다!",
+    choiceExplanations: [
+      "NaOH와 KOH의 농도가 같은지 모르므로 둘의 양이 같다고 단정할 수 없습니다.",
+      "[정답] 중성 용액에는 구경꾼 이온만 남으므로 총 양이온 수(Na⁺ + K⁺) = 총 음이온 수(Cl⁻)가 반드시 성립합니다.",
+      "중성에서 H⁺과 OH⁻은 모두 물이 되어 사라집니다.",
+      "음이온이 더 많다면 전하 균형이 깨집니다.",
+      "K⁺도 양이온으로 존재하므로 Na⁺ 단독으로 Cl⁻보다 클 수 없습니다."
+    ]
+  },
+  {
+    id: "kn4", level: "killer_neut", topic: "acidbase",
+    q: "[중화반응 킬러] 같은 온도의 HCl(aq)과 NaOH(aq)을 부피를 달리해 섞었을 때의 온도 측정 결과이다.\n• (가) HCl 10mL + NaOH 50mL → 22℃\n• (나) HCl 20mL + NaOH 40mL → 25℃\n• (다) HCl 40mL + NaOH 20mL → 25℃\n만약 HCl 30mL + NaOH 30mL를 혼합한다면 예상되는 최고 온도와 액성은?",
+    choices: [
+      "25℃보다 낮고, 산성이다.",
+      "25℃이고, 중성이다.",
+      "25℃보다 높고, 중성이다.",
+      "25℃보다 높고, 염기성이다.",
+      "22℃와 같고, 중성이다."
+    ],
+    answer: 2,
+    explanation: "(나)와 (다)의 온도가 25℃로 같고 총 부피가 모두 60mL로 일정하므로 두 용액의 농도가 같고 30mL+30mL가 중화점입니다. 중화점에서는 반응한 H⁺·OH⁻ 수가 최대이므로 25℃보다 온도가 높습니다.",
+    choiceExplanations: [
+      "중화열이 더 많이 발생하므로 25℃보다 높습니다.",
+      "생성된 물의 양이 (나),(다)의 1.5배이므로 온도가 더 높습니다.",
+      "[정답] 대칭적인 온도 분포로 보아 농도가 같으며, 30mL+30mL가 중화점이므로 온도가 25℃보다 높고 중성입니다.",
+      "액성은 중성입니다.",
+      "22℃보다 훨씬 높습니다."
+    ]
+  },
+  {
+    id: "kn5", level: "killer_neut", topic: "acidbase",
+    q: "[중화반응 킬러] 단위 부피당 이온 수 비가 2 : 1인 HCl(aq)과 NaOH(aq)을 혼합하여 중성 용액을 만들려고 한다. 필요한 HCl(aq)과 NaOH(aq)의 부피비(HCl : NaOH)는?",
+    choices: ["1 : 1", "1 : 2", "2 : 1", "1 : 4", "4 : 1"],
+    answer: 1,
+    explanation: "단위 부피당 이온 수가 HCl이 NaOH의 2배이므로, 같은 수의 H⁺과 OH⁻을 맞추려면 NaOH의 부피를 HCl의 2배로 넣어야 합니다.",
+    choiceExplanations: [
+      "1:1로 섞으면 H⁺이 남아 산성이 됩니다.",
+      "[정답] 농도(2:1) × 부피(1:2) = 이온 수(2:2)가 되어 정확히 중화됩니다.",
+      "2:1로 섞으면 강한 산성이 됩니다.",
+      "1:4로 섞으면 염기성이 됩니다.",
+      "강한 산성이 됩니다."
+    ]
+  },
+  {
+    id: "kn6", level: "killer_neut", topic: "acidbase",
+    q: "[중화반응 킬러] 황산(H₂SO₄) 수용액 10mL에 수산화 나트륨(NaOH) 수용액 20mL를 넣었더니 완전히 중화되었다. 이때 H₂SO₄ 10mL 속 총 이온 수와 NaOH 20mL 속 총 이온 수의 비(H₂SO₄ : NaOH)는?",
+    choices: ["1 : 1", "1 : 2", "2 : 3", "3 : 4", "3 : 2"],
+    answer: 3,
+    explanation: "H₂SO₄ 1개(H⁺ 2개 + SO₄²⁻ 1개 = 총 3개 이온)가 이온화할 때, NaOH는 2개(Na⁺ 2개 + OH⁻ 2개 = 총 4개 이온)가 필요합니다! 따라서 총 이온 수 비는 3 : 4 입니다.",
+    choiceExplanations: [
+      "H₂SO₄는 2가 산이라 1분자당 이온 3개, NaOH는 1분자당 이온 2개입니다.",
+      "단순 부피비와 혼동했습니다.",
+      "잘못된 비율입니다.",
+      "[정답] H₂SO₄ → 2H⁺ + SO₄²⁻ (총 3N개) vs 2NaOH → 2Na⁺ + 2OH⁻ (총 4N개)이므로 3 : 4 입니다.",
+      "반대 비율입니다."
+    ]
+  },
+
+  // -------------------- [신 등급 혜택2: 엘니뇨 심화 랜덤 전용 6문항] --------------------
+  {
+    id: "ke1", level: "killer_elnino", topic: "earth",
+    q: "[엘니뇨 심화] 평상시와 엘니뇨 시기를 비교했을 때, 서태평양(120°E) 적도 해역에서 (엘니뇨 관측값 - 평년값)의 부호가 모두 같은 항목으로 짝 지어진 것은?",
+    choices: [
+      "표층 수온, 강수량, 적외선 방출 복사 에너지",
+      "해수면 높이, 따뜻한 해수층 두께, 등수온선 깊이",
+      "기압, 강수량, 습도",
+      "적외선 방출 복사 에너지, 표층 수온, 해수면 높이",
+      "구름의 양, 기압, 등수온선 깊이"
+    ],
+    answer: 1,
+    explanation: "학습지 11쪽 표! 엘니뇨 시 서태평양은 해수면 높이(-), 따뜻한 해수층 두께(-), 등수온선 깊이(-), 표층수온(-), 강수량(-), 습도(-), 구름의 양(-)이고, 반대로 적외선 방출 복사 에너지와 기압은 (+)입니다.",
+    choiceExplanations: [
+      "표층 수온(-), 강수량(-), 적외선 방출 복사 에너지(+)로 다릅니다.",
+      "[정답] 해수면 높이(-), 따뜻한 해수층 두께(-), 등수온선 깊이(-) 모두 음(-)의 편차입니다.",
+      "기압(+), 강수량(-), 습도(-)로 다릅니다.",
+      "적외선 방출 복사 에너지만 (+)입니다.",
+      "구름(-), 기압(+), 등수온선 깊이(-)로 다릅니다."
+    ]
+  },
+  {
+    id: "ke2", level: "killer_elnino", topic: "earth",
+    q: "[엘니뇨 심화] 동태평양(80°W) 적도 해역에서 엘니뇨 발생 시 (관측 - 평년) 편차가 음(-)의 값을 갖는 물리량은?",
+    choices: [
+      "표층 수온 편차",
+      "해수면 높이 편차",
+      "따뜻한 해수층 두께 편차",
+      "적외선 방출 복사 에너지 편차",
+      "습도 및 강수량 편차"
+    ],
+    answer: 3,
+    explanation: "동태평양은 엘니뇨 때 상승 기류가 강해져 구름이 두껍게 형성되므로, 지표에서 나가는 적외선을 구름이 막아 우주에서 관측되는 적외선 방출 복사 에너지가 평년보다 감소(-)합니다.",
+    choiceExplanations: [
+      "용승 약화로 표층 수온은 (+)입니다.",
+      "따뜻한 물이 몰려 해수면 높이는 (+)입니다.",
+      "등수온선이 깊어져 따뜻한 해수층 두께는 (+)입니다.",
+      "[정답] 구름이 많아지면 구름 최상부 온도가 낮아 우주로 방출되는 적외선 복사 에너지 편차는 (-)가 됩니다.",
+      "상승 기류로 습도와 강수량 모두 (+)입니다."
+    ]
+  },
+  {
+    id: "ke3", level: "killer_elnino", topic: "earth",
+    q: "[엘니뇨 심화] 적도 태평양 해역에서 (동태평양 해수면 높이 - 서태평양 해수면 높이)의 값과 (서태평양 표층 수온 - 동태평양 표층 수온)의 값이 평상시와 엘니뇨 시기에 어떻게 변하는지 옳게 짝 지은 것은?",
+    choices: [
+      "(동-서 해수면): 평상시 > 엘니뇨 / (서-동 수온): 평상시 > 엘니뇨",
+      "(동-서 해수면): 평상시 < 엘니뇨 / (서-동 수온): 평상시 > 엘니뇨",
+      "(동-서 해수면): 평상시 < 엘니뇨 / (서-동 수온): 평상시 < 엘니뇨",
+      "(동-서 해수면): 평상시 > 엘니뇨 / (서-동 수온): 평상시 < 엘니뇨",
+      "두 값 모두 평상시와 엘니뇨 시기가 같다."
+    ],
+    answer: 1,
+    explanation: "평상시엔 서태평양 해수면이 높고 동태평양이 낮아 (동-서 해수면)이 큰 음수(-)입니다. 엘니뇨 땐 동태평양이 높아지고 서태평양이 낮아지므로 (동-서 해수면) 값은 평상시보다 커집니다. 반면 (서-동 수온)은 평상시가 큽니다!",
+    choiceExplanations: [
+      "(동-서 해수면)은 엘니뇨 때 더 큽니다.",
+      "[정답] 동태평양 해수면 상승/서태평양 하강으로 (동-서 해수면)은 엘니뇨가 크고, 동서 수온차(서-동)는 평상시가 큽니다.",
+      "(서-동 수온)은 평상시에 서쪽이 훨씬 따뜻하므로 평상시가 큽니다.",
+      "둘 다 반대로 짝 지어졌습니다.",
+      "무역풍 세기 변화에 따라 크게 달라집니다."
+    ]
+  },
+  {
+    id: "ke4", level: "killer_elnino", topic: "earth",
+    q: "[엘니뇨 심화] 태평양 적도 해역의 해수면 경사(서태평양과 동태평양의 해수면 높이 차이)와 동태평양 용승의 세기를 비교할 때, 엘니뇨 시기의 변화로 옳은 것은?",
+    choices: [
+      "해수면 경사: 완만해짐(감소) / 동태평양 용승: 강해짐",
+      "해수면 경사: 급해짐(증가) / 동태평양 용승: 약해짐",
+      "해수면 경사: 완만해짐(감소) / 동태평양 용승: 약해짐",
+      "해수면 경사: 급해짐(증가) / 동태평양 용승: 강해짐",
+      "변화 없다."
+    ],
+    answer: 2,
+    explanation: "학습지 11쪽 표에 '해수면의 경사 (-)', '용승 약화'로 명시되어 있습니다! 무역풍이 약화되면 동서 해수면 경사가 완만해지고 용승도 약해집니다.",
+    choiceExplanations: [
+      "무역풍 약화로 용승도 약해집니다.",
+      "해수면 경사는 완만해집니다.",
+      "[정답] 무역풍 약화 → 해수면 경사 완만(감소), 동태평양 찬 해수 용승 약화.",
+      "라니냐에 해당하는 설명입니다.",
+      "변화합니다."
+    ]
+  },
+  {
+    id: "ke5", level: "killer_elnino", topic: "earth",
+    q: "[엘니뇨 심화] 엘니뇨가 발생했을 때 지구 곳곳에서 나타나는 기상 이변으로 옳지 않은 것은?",
+    choices: [
+      "인도네시아와 호주 북부 등 서태평양 연안에서 가뭄과 산불 피해가 발생한다.",
+      "페루 등 남미 서해안(동태평양)에서 폭우와 홍수 피해가 발생한다.",
+      "동태평양 페루 연안의 어획량이 평소보다 크게 증가한다.",
+      "적도 부근의 대기와 해양 상호작용으로 전 지구적 농작물 수확량에 영향을 준다.",
+      "동태평양 적도 해역의 기압이 평상시보다 낮아진다."
+    ],
+    answer: 2,
+    explanation: "페루 연안의 용승이 약해지면 심층의 영양 염류 공급이 줄어들어 어획량이 평소보다 크게 '감소'합니다(교과서 p.86 엘니뇨 어원).",
+    choiceExplanations: [
+      "서태평양은 하강 기류로 건조해져 가뭄·산불이 잦아집니다.",
+      "동태평양은 상승 기류로 폭우·홍수가 발생합니다.",
+      "[정답] 찬 해수의 용승이 약해져 영양 염류가 부족해지므로 어획량은 급감합니다.",
+      "전 지구적 기후 패턴 변화로 농작물 재배지와 수확량에 영향을 줍니다.",
+      "상승 기류가 발달하므로 기압이 낮아집니다."
+    ]
+  },
+  {
+    id: "ke6", level: "killer_elnino", topic: "earth",
+    q: "[엘니뇨 심화] 평상시와 비교한 엘니뇨 시기 태평양 적도 부근 대기 순환에 대한 설명으로 옳은 것은?",
+    choices: [
+      "적도 대기 순환 세포가 1개의 큰 세포에서 동서 2개의 세포로 나뉘는 경향을 보인다.",
+      "서태평양에서 상승 기류가 평소보다 훨씬 강해진다.",
+      "동태평양에서 하강 기류가 강화되어 맑은 날씨가 계속된다.",
+      "표층 해수의 이동 방향이 동쪽에서 서쪽으로 강하게 가속된다.",
+      "지구 온난화가 진행되어도 엘니뇨의 극단적 변화는 줄어든다."
+    ],
+    answer: 0,
+    explanation: "교과서 p.86 그림 II-13 및 p.93 4번 그림! 평상시에는 1개의 큰 순환 세포였다가 엘니뇨 시 중앙·동태평양 쪽으로 상승 기류가 이동하며 대기 순환이 2개의 고리로 나뉩니다.",
+    choiceExplanations: [
+      "[정답] 교과서 모식도에서 보듯 평상시 1개 순환에서 엘니뇨 시 2개 순환 형태로 변합니다.",
+      "서태평양은 하강 기류가 발달합니다.",
+      "동태평양은 상승 기류가 발달합니다.",
+      "동→서 표층 해수 이동이 약화됩니다.",
+      "학습지 11쪽에 '지구 온난화로 인해 더욱 극단적인 변화 발생 중'이라고 나와 있습니다."
+    ]
+  }
+];
+
+let state = {
+  user: null,
+  activeTab: "concepts",
+  selectedTopic: "redox",
+  practiceFilter: { topic: "all", level: "all" },
+  practiceChecked: {},
+  wrongNotes: [],
+  testSession: null,
+  killerSession: null,
+  flashcardIdx: 0,
+  flashcardFlipped: false,
+  trapIdx: 0,
+  trapAnswered: null,
+  onlineUsers: [],
+  lockedUsers: [],
+  heartbeatTimer: null,
+  cooldownTimer: null
+};
+
+const STORAGE_KEY = "sc2_exam_app_v1";
+const ONLINE_LOCAL_KEY = "sc2_exam_online_v1";
+const LOCKED_LOCAL_KEY = "sc2_exam_locked_v1";
+let bc = null;
+try { bc = new BroadcastChannel("sc2_exam_channel"); } catch (e) {}
+
+function safeGetStorage(key, fallback = null) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) { return fallback; }
+}
+function safeSetStorage(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+}
+
+function showToast(msg, type = "info") {
+  const container = document.getElementById("toast-container");
+  const colors = {
+    info: "bg-slate-900 text-white",
+    success: "bg-emerald-600 text-white",
+    error: "bg-rose-600 text-white",
+    warn: "bg-amber-500 text-white"
+  };
+  const el = document.createElement("div");
+  el.className = `px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-semibold fade-in ${colors[type] || colors.info}`;
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => el.remove(), 3400);
+}
+
+function openModal(title, bodyHtml, actions = []) {
+  document.getElementById("modal-title").textContent = title;
+  document.getElementById("modal-body").innerHTML = bodyHtml;
+  const actEl = document.getElementById("modal-actions");
+  actEl.innerHTML = "";
+  actions.forEach(a => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = a.cls || "px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700";
+    btn.textContent = a.label;
+    btn.addEventListener("click", () => {
+      closeModal();
+      if (a.onClick) a.onClick();
+    });
+    actEl.appendChild(btn);
+  });
+  const overlay = document.getElementById("modal-overlay");
+  overlay.classList.remove("hidden");
+  overlay.classList.add("flex");
+  if (window.lucide) lucide.createIcons();
+}
+
+function closeModal() {
+  const overlay = document.getElementById("modal-overlay");
+  overlay.classList.add("hidden");
+  overlay.classList.remove("flex");
+}
+
+function shuffle(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function formatMMSS(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const m = String(Math.floor(s / 60)).padStart(2, "0");
+  const r = String(s % 60).padStart(2, "0");
+  return `${m}:${r}`;
+}
+
+function saveUserState() {
+  if (!state.user) return;
+  const all = safeGetStorage(STORAGE_KEY, { users: {}, gasUrl: "" });
+  all.users[state.user.name] = {
+    grade: state.user.grade,
+    unlockedGrade: state.user.unlockedGrade,
+    timeoutFails: state.user.timeoutFails,
+    cooldownUntil: state.user.cooldownUntil,
+    godCleared: !!state.user.godCleared,
+    wrongNotes: state.wrongNotes
+  };
+  safeSetStorage(STORAGE_KEY, all);
+}
+
+function getGasUrl() {
+  const all = safeGetStorage(STORAGE_KEY, {});
+  return all.gasUrl || CONFIG.GAS_WEBAPP_URL || "";
+}
+
+function checkLockOverlay() {
+  const overlay = document.getElementById("locked-overlay");
+  if (!overlay) return;
+  if (state.user && !state.user.isAdmin && state.lockedUsers.includes(state.user.name)) {
+    overlay.classList.remove("hidden");
+    overlay.classList.add("flex");
+    if (window.lucide) lucide.createIcons();
+  } else {
+    overlay.classList.add("hidden");
+    overlay.classList.remove("flex");
+  }
+}
+
+async function toggleLockUser(targetName) {
+  if (!state.user || !state.user.isAdmin || targetName === CONFIG.ADMIN_NAME) return;
+  const currentlyLocked = state.lockedUsers.includes(targetName);
+  const nextLocked = !currentlyLocked;
+
+  let localLocked = safeGetStorage(LOCKED_LOCAL_KEY, []);
+  if (nextLocked) {
+    if (!localLocked.includes(targetName)) localLocked.push(targetName);
+  } else {
+    localLocked = localLocked.filter(n => n !== targetName);
+  }
+  safeSetStorage(LOCKED_LOCAL_KEY, localLocked);
+  state.lockedUsers = localLocked;
+  document.getElementById("locked-logout-btn").addEventListener("click", () => {
+  document.getElementById("locked-overlay").classList.add("hidden");
+  document.getElementById("locked-overlay").classList.remove("flex");
+  document.getElementById("logout-btn").click();
+});
+
+if (bc) { try { bc.postMessage({ type: "lock_update", lockedUsers: localLocked }); } catch (e) {} }
+
+  const gasUrl = getGasUrl();
+  if (gasUrl) {
+    try {
+      await fetch(gasUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "toggle_lock", target: targetName, locked: nextLocked, timestamp: Date.now() })
+      });
+    } catch (e) {}
+  }
+  showToast(`${targetName}님을 ${nextLocked ? "잠금" : "잠금 해제"}했습니다.`, nextLocked ? "warn" : "success");
+  renderOnlineMonitor();
+}
+
+async function sendPresence(statusText = "학습 중") {
+  if (!state.user) return;
+  const payload = {
+    action: "heartbeat",
+    name: state.user.name,
+    isAdmin: state.user.isAdmin,
+    grade: GRADES[state.user.grade].name,
+    status: statusText,
+    loginTime: state.user.loginTime,
+    timestamp: Date.now()
+  };
+
+  const localMap = safeGetStorage(ONLINE_LOCAL_KEY, {});
+  localMap[state.user.name] = payload;
+  const now = Date.now();
+  Object.keys(localMap).forEach(k => {
+    if (now - localMap[k].timestamp > 30000) delete localMap[k];
+  });
+  safeSetStorage(ONLINE_LOCAL_KEY, localMap);
+  if (bc) { try { bc.postMessage({ type: "presence", map: localMap }); } catch (e) {} }
+
+  const gasUrl = getGasUrl();
+  if (gasUrl) {
+    try {
+      const res = await fetch(gasUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (Array.isArray(data.lockedUsers)) {
+        state.lockedUsers = data.lockedUsers;
+        checkLockOverlay();
+      }
+    } catch (e) {}
+  } else {
+    state.lockedUsers = safeGetStorage(LOCKED_LOCAL_KEY, []);
+    checkLockOverlay();
+  }
+  if (state.user.isAdmin) renderOnlineMonitor();
+}
+
+async function fetchOnlineUsers() {
+  const gasUrl = getGasUrl();
+  if (gasUrl) {
+    try {
+      const res = await fetch(`${gasUrl}?action=list`);
+      const data = await res.json();
+      if (Array.isArray(data.lockedUsers)) {
+        state.lockedUsers = data.lockedUsers;
+        checkLockOverlay();
+      }
+      if (Array.isArray(data.users)) {
+        state.onlineUsers = data.users;
+        renderOnlineMonitor();
+        return;
+      }
+    } catch (e) {}
+  }
+  const localMap = safeGetStorage(ONLINE_LOCAL_KEY, {});
+  const now = Date.now();
+  state.onlineUsers = Object.values(localMap).filter(u => now - u.timestamp <= 30000);
+  state.lockedUsers = safeGetStorage(LOCKED_LOCAL_KEY, []);
+  checkLockOverlay();
+  renderOnlineMonitor();
+}
+
+function renderOnlineMonitor() {
+  const bar = document.getElementById("admin-monitor-bar");
+  if (!state.user || !state.user.isAdmin) {
+    bar.classList.add("hidden");
+    return;
+  }
+  bar.classList.remove("hidden");
+  const modeBadge = document.getElementById("admin-gas-mode-badge");
+  const gasUrl = getGasUrl();
+  modeBadge.textContent = gasUrl ? "GAS 실시간 연동됨" : "로컬 동기화 모드 (GAS URL 미설정)";
+
+  const listEl = document.getElementById("admin-online-list");
+  if (!state.onlineUsers.length) {
+    listEl.innerHTML = `<span class="text-slate-400">현재 접속 중인 사용자가 없습니다.</span>`;
+    return;
+  }
+  listEl.innerHTML = state.onlineUsers.map(u => {
+    const secAgo = Math.max(0, Math.floor((Date.now() - (u.timestamp || Date.now())) / 1000));
+    const isLocked = state.lockedUsers.includes(u.name);
+    const loginStr = u.loginTime ? `${escapeHtml(u.loginTime)} 입장` : "";
+    return `
+      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800 border ${isLocked ? 'border-rose-500/80 bg-rose-950/40' : 'border-slate-700'}">
+        <span class="w-2 h-2 rounded-full ${isLocked ? 'bg-rose-500' : (u.isAdmin ? 'bg-amber-400' : 'bg-emerald-400')}"></span>
+        <span class="font-bold text-white">${escapeHtml(u.name)}</span>
+        <span class="px-1.5 py-0.5 rounded bg-slate-700 text-indigo-300 font-semibold text-[11px]">${escapeHtml(u.grade || '초보')}</span>
+        <span class="text-slate-300 text-[11px]">${isLocked ? '잠금됨' : escapeHtml(u.status || '접속중')}</span>
+        ${loginStr ? `<span class="text-sky-300 text-[10px] font-mono">${loginStr}</span>` : ''}
+        <span class="text-slate-500 text-[10px]">${secAgo}초 전</span>
+        ${!u.isAdmin ? `
+          <button type="button" data-lock-target="${escapeHtml(u.name)}"
+            class="admin-lock-btn ml-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold transition ${isLocked ? 'bg-emerald-600 hover:bg-emerald-500 text-white' : 'bg-rose-600 hover:bg-rose-500 text-white'}">
+            ${isLocked ? '해제' : '잠금'}
+          </button>
+        ` : ''}
+      </div>
+    `;
+  }).join("");
+
+  listEl.querySelectorAll(".admin-lock-btn").forEach(btn => {
+    btn.addEventListener("click", () => toggleLockUser(btn.dataset.lockTarget));
+  });
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+}
+
+document.getElementById("login-name").addEventListener("input", (e) => {
+  const val = e.target.value.trim();
+  const pwWrap = document.getElementById("admin-pw-wrap");
+  if (val === CONFIG.ADMIN_NAME) {
+    pwWrap.classList.remove("hidden");
+  } else {
+    pwWrap.classList.add("hidden");
+    document.getElementById("login-pw").value = "";
+  }
+  document.getElementById("login-error").classList.add("hidden");
+});
+
+document.getElementById("login-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = document.getElementById("login-name").value.trim();
+  const pw = document.getElementById("login-pw").value.trim();
+  const errEl = document.getElementById("login-error");
+
+  if (!name) {
+    errEl.textContent = "이름을 입력해 주세요.";
+    errEl.classList.remove("hidden");
+    return;
+  }
+
+  let isAdmin = false;
+  if (name === CONFIG.ADMIN_NAME) {
+    if (pw !== CONFIG.ADMIN_PW) {
+      errEl.textContent = "운영자 비밀번호가 일치하지 않습니다.";
+      errEl.classList.remove("hidden");
+      return;
+    }
+    isAdmin = true;
+  }
+
+  const all = safeGetStorage(STORAGE_KEY, { users: {}, gasUrl: "" });
+  const saved = all.users[name];
+  state.user = {
+    name,
+    isAdmin,
+    grade: saved ? saved.grade : (isAdmin ? 3 : 0),
+    unlockedGrade: saved ? saved.unlockedGrade : (isAdmin ? 3 : 0),
+    timeoutFails: saved ? (saved.timeoutFails || 0) : 0,
+    cooldownUntil: saved ? (saved.cooldownUntil || 0) : 0,
+    godCleared: saved ? !!saved.godCleared : false,
+    loginTime: new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false })
+  };
+  state.wrongNotes = saved && Array.isArray(saved.wrongNotes) ? saved.wrongNotes : [];
+  state.activeTab = "concepts";
+  state.testSession = null;
+
+  document.getElementById("login-screen").classList.add("hidden");
+  document.getElementById("app-screen").classList.remove("hidden");
+  document.getElementById("app-screen").classList.add("flex");
+
+  startBackgroundTimers();
+  sendPresence("입장 완료");
+  fetchOnlineUsers();
+  renderAll();
+});
+
+document.getElementById("logout-btn").addEventListener("click", () => {
+  if (state.testSession && state.testSession.timerId) clearInterval(state.testSession.timerId);
+  if (state.heartbeatTimer) clearInterval(state.heartbeatTimer);
+  if (state.cooldownTimer) clearInterval(state.cooldownTimer);
+  state.user = null;
+  state.testSession = null;
+  document.getElementById("app-screen").classList.add("hidden");
+  document.getElementById("app-screen").classList.remove("flex");
+  document.getElementById("login-screen").classList.remove("hidden");
+  document.getElementById("login-pw").value = "";
+});
+
+document.getElementById("quick-wrong-btn").addEventListener("click", () => {
+  state.activeTab = "wrong";
+  renderAll();
+});
+
+document.getElementById("admin-refresh-btn").addEventListener("click", () => {
+  fetchOnlineUsers();
+  showToast("실시간 접속자 목록을 새로고침했습니다.", "info");
+});
+
+document.getElementById("admin-gas-config-btn").addEventListener("click", () => {
+  const current = getGasUrl();
+  openModal("Google Apps Script 웹 앱 URL 설정", `
+    <p class="mb-3 text-slate-600">배포한 Google Apps Script Web App URL(<code>.../exec</code>)을 입력하면 실시간 접속자 정보를 시트와 주고받습니다.</p>
+    <input id="gas-url-input" type="url" value="${escapeHtml(current)}" placeholder="https://script.google.com/macros/s/.../exec"
+      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono outline-none focus:border-indigo-500" />
+  `, [
+    { label: "취소", cls: "px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200" },
+    {
+      label: "저장",
+      cls: "px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700",
+      onClick: () => {
+        const val = document.getElementById("gas-url-input").value.trim();
+        const all = safeGetStorage(STORAGE_KEY, { users: {}, gasUrl: "" });
+        all.gasUrl = val;
+        safeSetStorage(STORAGE_KEY, all);
+        showToast(val ? "Apps Script URL이 저장되었습니다." : "로컬 동기화 모드로 전환되었습니다.", "success");
+        fetchOnlineUsers();
+      }
+    }
+  ]);
+});
+
+document.getElementById("modal-close-btn").addEventListener("click", closeModal);
+
+if (bc) {
+  bc.onmessage = (ev) => {
+    if (ev.data && ev.data.type === "presence" && state.user && state.user.isAdmin) {
+      fetchOnlineUsers();
+    }
+    if (ev.data && ev.data.type === "lock_update") {
+      state.lockedUsers = ev.data.lockedUsers || [];
+      checkLockOverlay();
+      if (state.user && state.user.isAdmin) renderOnlineMonitor();
+    }
+  };
+}
+
+function startBackgroundTimers() {
+  if (state.heartbeatTimer) clearInterval(state.heartbeatTimer);
+  if (state.cooldownTimer) clearInterval(state.cooldownTimer);
+
+  state.heartbeatTimer = setInterval(() => {
+    const status = state.testSession && !state.testSession.finished
+      ? `${GRADES[state.testSession.gradeIdx].name} 테스트 응시중`
+      : (isCoolingDown() ? "5분 대기중(복습)" : "학습 중");
+    sendPresence(status);
+    if (state.user) fetchOnlineUsers();
+  }, CONFIG.HEARTBEAT_MS);
+
+  state.cooldownTimer = setInterval(() => {
+    updateCooldownUI();
+  }, 1000);
+}
+
+function isCoolingDown() {
+  if (!state.user) return false;
+  return Date.now() < (state.user.cooldownUntil || 0);
+}
+
+function getCooldownRemaining() {
+  if (!state.user) return 0;
+  return Math.max(0, Math.ceil((state.user.cooldownUntil - Date.now()) / 1000));
+}
+
+function updateCooldownUI() {
+  const hdrCd = document.getElementById("header-cooldown");
+  const timerEl = document.getElementById("header-cooldown-timer");
+  const rem = getCooldownRemaining();
+  if (rem > 0) {
+    hdrCd.classList.remove("hidden");
+    hdrCd.classList.add("flex");
+    timerEl.textContent = formatMMSS(rem);
+    const viewTimer = document.getElementById("view-cooldown-timer");
+    if (viewTimer) viewTimer.textContent = formatMMSS(rem);
+  } else {
+    hdrCd.classList.add("hidden");
+    hdrCd.classList.remove("flex");
+    if (document.getElementById("cooldown-lock-banner")) {
+      renderMainContent();
+    }
+  }
+}
+
+function renderAll() {
+  if (!state.user) return;
+  const g = GRADES[state.user.grade];
+  document.getElementById("header-user-name").textContent = state.user.name;
+  const badge = document.getElementById("header-grade-badge");
+  badge.textContent = g.name;
+  badge.className = `inline-block px-2 py-0.5 text-xs font-extrabold rounded-full border ${g.badgeClass}`;
+  document.getElementById("header-wrong-count").textContent = state.wrongNotes.length;
+
+  const adminBadge = document.getElementById("header-admin-badge");
+  if (state.user.isAdmin) adminBadge.classList.remove("hidden");
+  else adminBadge.classList.add("hidden");
+
+  renderOnlineMonitor();
+  renderNav();
+  renderMainContent();
+  updateCooldownUI();
+  if (window.lucide) lucide.createIcons();
+}
+
+function renderNav() {
+  const nav = document.getElementById("main-nav");
+  const ug = state.user.unlockedGrade;
+  const tabs = [
+    { id: "concepts", label: "개념·빈칸 정리", icon: "book-open" },
+    { id: "practice", label: "문제 풀어보기", icon: "pen-tool" },
+    { id: "wrong", label: `오답노트 (${state.wrongNotes.length})`, icon: "bookmark-x" },
+    { id: "test_0", label: "초보 테스트", icon: "shield" }
+  ];
+
+  if (ug >= 1) {
+    tabs.push({ id: "test_1", label: "중수 테스트", icon: "award" });
+    tabs.push({ id: "benefit_1", label: "중수 혜택: 암기카드", icon: "sparkles", special: "sky" });
+  }
+  if (ug >= 2) {
+    tabs.push({ id: "test_2", label: "고수 테스트", icon: "flame" });
+    tabs.push({ id: "benefit_2", label: "고수 혜택: 함정공략", icon: "zap", special: "violet" });
+  }
+  if (ug >= 3) {
+    tabs.push({ id: "test_3", label: "신 테스트", icon: "crown" });
+    tabs.push({ id: "benefit_3_neut", label: "신 혜택: 중화반응 킬러", icon: "flask-conical", special: "amber" });
+    tabs.push({ id: "benefit_3_elnino", label: "신 혜택: 엘니뇨 심화", icon: "waves", special: "amber" });
+  }
+
+  nav.innerHTML = tabs.map(t => {
+    const active = state.activeTab === t.id;
+    let cls = active
+      ? "bg-indigo-600 text-white shadow-sm"
+      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900";
+    if (!active && t.special === "sky") cls = "text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200";
+    if (!active && t.special === "violet") cls = "text-violet-700 bg-violet-50 hover:bg-violet-100 border border-violet-200";
+    if (!active && t.special === "amber") cls = "text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200";
+
+    return `
+      <button type="button" data-tab="${t.id}" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${cls}">
+        <i data-lucide="${t.icon}" class="w-3.5 h-3.5"></i>
+        <span>${t.label}</span>
+      </button>
+    `;
+  }).join("");
+
+  nav.querySelectorAll(".nav-tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (state.testSession && !state.testSession.finished) {
+        openModal("테스트 진행 중", "현재 테스트가 진행 중입니다. 다른 탭으로 이동하면 진행 중인 테스트가 취소됩니다. 이동할까요?", [
+          { label: "계속 풀기", cls: "px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" },
+          {
+            label: "이동하기",
+            cls: "px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white",
+            onClick: () => {
+              clearInterval(state.testSession.timerId);
+              state.testSession = null;
+              state.activeTab = btn.dataset.tab;
+              renderAll();
+            }
+          }
+        ]);
+        return;
+      }
+      state.activeTab = btn.dataset.tab;
+      renderAll();
+    });
+  });
+}
+
+function renderMainContent() {
+  const main = document.getElementById("main-content");
+  const tab = state.activeTab;
+
+  if (tab === "concepts") renderConceptsView(main);
+  else if (tab === "practice") renderPracticeView(main);
+  else if (tab === "wrong") renderWrongNotesView(main);
+  else if (tab.startsWith("test_")) renderTestView(main, parseInt(tab.split("_")[1], 10));
+  else if (tab === "benefit_1") renderFlashcardView(main);
+  else if (tab === "benefit_2") renderMasterBenefitView(main);
+  else if (tab === "benefit_3_neut") renderKillerPracticeView(main, "neut");
+  else if (tab === "benefit_3_elnino") renderKillerPracticeView(main, "elnino");
+
+  if (window.lucide) lucide.createIcons();
+}
+
+function renderConceptsView(container) {
+  const topicObj = TOPICS.find(t => t.id === state.selectedTopic) || TOPICS[0];
+  const data = CONCEPTS[topicObj.id];
+
+  container.innerHTML = `
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 fade-in">
+      <div class="lg:col-span-4 space-y-2">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <h2 class="text-sm font-extrabold text-slate-900 mb-3 flex items-center gap-2">
+            <i data-lucide="layers" class="w-4 h-4 text-indigo-600"></i> 단원 선택 (시험 범위)
+          </h2>
+          <div class="space-y-1.5">
+            ${TOPICS.map(t => {
+              const active = t.id === state.selectedTopic;
+              return `
+                <button type="button" data-topic="${t.id}" class="topic-select-btn w-full text-left px-3.5 py-2.5 rounded-xl transition ${active ? 'bg-indigo-600 text-white shadow-sm' : 'hover:bg-slate-100 text-slate-700'}">
+                  <div class="text-xs font-bold">${t.title}</div>
+                  <div class="text-[11px] ${active ? 'text-indigo-100' : 'text-slate-400'}">${t.range}</div>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </div>
+
+        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4">
+          <h3 class="text-xs font-extrabold text-indigo-900 mb-1">💡 학습 팁</h3>
+          <p class="text-xs text-indigo-800 leading-relaxed">
+            기초 빈칸을 모두 채운 뒤 오른쪽 <strong>초보 테스트</strong>에 도전해 보세요. 80%(8/10) 이상 맞추면 <strong>중수</strong>로 승급합니다!
+          </p>
+        </div>
+      </div>
+
+      <div class="lg:col-span-8 space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+            <div>
+              <span class="text-[11px] font-bold text-indigo-600">${topicObj.range}</span>
+              <h2 class="text-lg font-extrabold text-slate-900">${topicObj.title} 핵심 개념</h2>
+            </div>
+            <button id="go-to-test-from-concept" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+              테스트 보러가기 →
+            </button>
+          </div>
+          <ul class="space-y-2.5">
+            ${data.summary.map(line => `
+              <li class="flex items-start gap-2.5 text-sm text-slate-700 leading-relaxed">
+                <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-indigo-500 shrink-0"></span>
+                <span>${line}</span>
+              </li>
+            `).join("")}
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <i data-lucide="edit-3" class="w-4 h-4 text-indigo-600"></i> 기초 다지기 빈칸 채우기
+            </h3>
+            <div class="flex gap-2">
+              <button id="check-blanks-btn" type="button" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                채점하기
+              </button>
+              <button id="reveal-blanks-btn" type="button" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                정답 보기
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            ${data.blanks.map((b, idx) => `
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 leading-loose">
+                <span class="font-bold text-indigo-600 mr-1">${idx + 1}.</span>
+                ${b.before}
+                <input type="text" data-bidx="${idx}" placeholder="${b.hint}"
+                  class="blank-input w-36 sm:w-44 text-center text-sm mx-1" />
+                ${b.after}
+                <span id="blank-fb-${idx}" class="ml-2 text-xs font-bold hidden"></span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  container.querySelectorAll(".topic-select-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.selectedTopic = btn.dataset.topic;
+      renderMainContent();
+      if (window.lucide) lucide.createIcons();
+    });
+  });
+
+  document.getElementById("go-to-test-from-concept").addEventListener("click", () => {
+    state.activeTab = `test_${state.user.grade}`;
+    renderAll();
+  });
+
+  document.getElementById("check-blanks-btn").addEventListener("click", () => {
+    let correctCount = 0;
+    data.blanks.forEach((b, idx) => {
+      const inp = container.querySelector(`input[data-bidx="${idx}"]`);
+      const fb = document.getElementById(`blank-fb-${idx}`);
+      const val = inp.value.replace(/\s+/g, "").toLowerCase();
+      const ans = b.answer.replace(/\s+/g, "").toLowerCase();
+      inp.classList.remove("correct", "wrong");
+      fb.classList.remove("hidden", "text-emerald-600", "text-rose-600");
+      if (val === ans) {
+        inp.classList.add("correct");
+        fb.textContent = "정답!";
+        fb.classList.add("text-emerald-600");
+        correctCount++;
+      } else {
+        inp.classList.add("wrong");
+        fb.textContent = `오답 (정답: ${b.answer})`;
+        fb.classList.add("text-rose-600");
+      }
+    });
+    showToast(`${correctCount} / ${data.blanks.length}개 정답!`, correctCount === data.blanks.length ? "success" : "info");
+  });
+
+  document.getElementById("reveal-blanks-btn").addEventListener("click", () => {
+    data.blanks.forEach((b, idx) => {
+      const inp = container.querySelector(`input[data-bidx="${idx}"]`);
+      inp.value = b.answer;
+      inp.classList.remove("wrong");
+      inp.classList.add("correct");
+    });
+  });
+}
+
+function renderPracticeView(container) {
+  const { topic, level } = state.practiceFilter;
+  const filtered = QUESTIONS.filter(q => {
+    const tOk = topic === "all" || q.topic === topic;
+    const lOk = level === "all" || q.level === level;
+    return tOk && lOk;
+  });
+
+  container.innerHTML = `
+    <div class="space-y-5 fade-in">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">테스트 전 문제 풀어보기 (연습 모드)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">시간제한이나 강등 없이 자유롭게 풀고, 모든 보기의 상세 해설을 확인할 수 있습니다. 틀린 문제는 오답노트에 자동 저장됩니다.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <select id="prac-topic" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 bg-white outline-none">
+            <option value="all">전체 단원</option>
+            ${TOPICS.map(t => `<option value="${t.id}" ${topic === t.id ? 'selected' : ''}>${t.title}</option>`).join("")}
+          </select>
+          <select id="prac-level" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 bg-white outline-none">
+            <option value="all">전체 난이도</option>
+            <option value="beginner" ${level === "beginner" ? 'selected' : ''}>초보 (기초)</option>
+            <option value="intermediate" ${level === "intermediate" ? 'selected' : ''}>중수 (쉬움)</option>
+            <option value="master" ${level === "master" ? 'selected' : ''}>고수 (중간)</option>
+            <option value="god" ${level === "god" ? 'selected' : ''}>신 (킬러)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        ${filtered.map((q, idx) => renderQuestionCardHtml(q, idx + 1, state.practiceChecked[q.id], "practice")).join("")}
+      </div>
+    </div>
+  `;
+
+  document.getElementById("prac-topic").addEventListener("change", (e) => {
+    state.practiceFilter.topic = e.target.value;
+    renderMainContent();
+  });
+  document.getElementById("prac-level").addEventListener("change", (e) => {
+    state.practiceFilter.level = e.target.value;
+    renderMainContent();
+  });
+
+  bindQuestionCardEvents(container, "practice");
+}
+
+function renderQuestionCardHtml(q, num, selectedIdx, mode) {
+  const checked = selectedIdx !== undefined && selectedIdx !== null;
+  const isCorrect = checked && selectedIdx === q.answer;
+  const levelMap = {
+    beginner: ["초보", "bg-emerald-100 text-emerald-800"],
+    intermediate: ["중수", "bg-sky-100 text-sky-800"],
+    master: ["고수", "bg-violet-100 text-violet-800"],
+    god: ["신", "bg-amber-100 text-amber-800"],
+    killer_neut: ["중화 킬러", "bg-rose-100 text-rose-800"],
+    killer_elnino: ["엘니뇨 심화", "bg-cyan-100 text-cyan-800"]
+  };
+  const [lvName, lvCls] = levelMap[q.level] || ["문제", "bg-slate-100 text-slate-700"];
+  const topicName = (TOPICS.find(t => t.id === q.topic) || {}).title || "";
+
+  return `
+    <div class="bg-white rounded-2xl border ${checked ? (isCorrect ? 'border-emerald-300' : 'border-rose-300') : 'border-slate-200'} p-5 shadow-sm">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${lvCls}">${lvName}</span>
+          <span class="text-xs font-semibold text-slate-400">${topicName}</span>
+        </div>
+        ${checked ? `<span class="text-xs font-extrabold ${isCorrect ? 'text-emerald-600' : 'text-rose-600'}">${isCorrect ? '정답입니다!' : '오답입니다'}</span>` : ''}
+      </div>
+
+      <p class="text-sm sm:text-base font-bold text-slate-900 whitespace-pre-line leading-relaxed mb-4">
+        <span class="text-indigo-600 mr-1">Q${num}.</span>${escapeHtml(q.q)}
+      </p>
+
+      <div class="space-y-2">
+        ${q.choices.map((c, cIdx) => {
+          let btnCls = "border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 text-slate-800";
+          if (checked) {
+            if (cIdx === q.answer) btnCls = "border-emerald-500 bg-emerald-50 text-emerald-900 font-bold";
+            else if (cIdx === selectedIdx) btnCls = "border-rose-500 bg-rose-50 text-rose-900 font-bold";
+            else btnCls = "border-slate-200 bg-slate-50/50 text-slate-500";
+          }
+          return `
+            <button type="button" data-qid="${q.id}" data-cidx="${cIdx}" ${checked && mode !== "test" ? "disabled" : ""}
+              class="${mode}-choice-btn w-full text-left px-4 py-3 rounded-xl border text-xs sm:text-sm transition flex items-start gap-2.5 ${btnCls}">
+              <span class="w-5 h-5 rounded-full border border-current flex items-center justify-center text-[11px] font-bold shrink-0 mt-0.5">${cIdx + 1}</span>
+              <span>${escapeHtml(c)}</span>
+            </button>
+          `;
+        }).join("")}
+      </div>
+
+      ${checked ? `
+        <div class="mt-4 pt-4 border-t border-slate-100 space-y-3 fade-in">
+          <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-950 leading-relaxed">
+            <strong class="block text-indigo-700 mb-1">📌 핵심 풀이</strong>
+            ${escapeHtml(q.explanation)}
+          </div>
+          <div class="space-y-1.5">
+            <strong class="block text-xs font-extrabold text-slate-700">🔍 모든 보기 상세 해설</strong>
+            ${q.choiceExplanations.map((ce, cIdx) => `
+              <div class="text-xs px-3 py-2 rounded-lg ${cIdx === q.answer ? 'bg-emerald-50 text-emerald-900 border border-emerald-200 font-semibold' : 'bg-slate-50 text-slate-600'}">
+                <span class="font-bold mr-1">${cIdx + 1}번:</span> ${escapeHtml(ce)}
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+function bindQuestionCardEvents(container, mode) {
+  container.querySelectorAll(`.${mode}-choice-btn`).forEach(btn => {
+    btn.addEventListener("click", () => {
+      const qid = btn.dataset.qid;
+      const cidx = parseInt(btn.dataset.cidx, 10);
+      const q = QUESTIONS.find(item => item.id === qid);
+      if (!q) return;
+
+      if (mode === "practice") {
+        state.practiceChecked[qid] = cidx;
+        if (cidx !== q.answer && !state.wrongNotes.includes(qid)) {
+          state.wrongNotes.push(qid);
+          saveUserState();
+          document.getElementById("header-wrong-count").textContent = state.wrongNotes.length;
+          showToast("틀린 문제가 오답노트에 저장되었습니다.", "warn");
+        }
+        renderMainContent();
+      }
+    });
+  });
+}
+
+function renderWrongNotesView(container) {
+  const wrongQs = state.wrongNotes.map(id => QUESTIONS.find(q => q.id === id)).filter(Boolean);
+
+  container.innerHTML = `
+    <div class="space-y-5 fade-in">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <i data-lucide="bookmark-x" class="w-5 h-5 text-rose-500"></i> 나의 오답노트
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">5분 대기 시간 동안 틀렸던 문제와 모든 보기 해설을 복습하세요.</p>
+        </div>
+        ${wrongQs.length ? `
+          <button id="clear-wrong-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+            오답노트 비우기
+          </button>
+        ` : ''}
+      </div>
+
+      ${wrongQs.length === 0 ? `
+        <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-3">
+            <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-base font-bold text-slate-900">아직 틀린 문제가 없습니다!</h3>
+          <p class="text-xs text-slate-500 mt-1">연습 모드나 테스트에서 틀린 문제가 자동으로 이곳에 모입니다.</p>
+        </div>
+      ` : `
+        <div class="space-y-4">
+          ${wrongQs.map((q, idx) => `
+            <div class="relative">
+              ${renderQuestionCardHtml(q, idx + 1, q.answer, "wrong")}
+              <button type="button" data-remove-wrong="${q.id}" class="remove-wrong-btn mt-2 text-xs font-bold text-slate-500 hover:text-rose-600 underline">
+                이 문제 오답노트에서 삭제
+              </button>
+            </div>
+          `).join("")}
+        </div>
+      `}
+    </div>
+  `;
+
+  const clearBtn = document.getElementById("clear-wrong-btn");
+  if (clearBtn) {
+    clearBtn.addEventListener("click", () => {
+      state.wrongNotes = [];
+      saveUserState();
+      renderAll();
+      showToast("오답노트를 비웠습니다.", "info");
+    });
+  }
+
+  container.querySelectorAll(".remove-wrong-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.removeWrong;
+      state.wrongNotes = state.wrongNotes.filter(x => x !== id);
+      saveUserState();
+      renderAll();
+    });
+  });
+}
+
+function renderTestView(container, gradeIdx) {
+  const g = GRADES[gradeIdx];
+  const session = state.testSession;
+
+  if (session && session.gradeIdx === gradeIdx) {
+    if (session.finished) renderTestResult(container, session);
+    else renderTestRunning(container, session);
+    return;
+  }
+
+  const cooling = isCoolingDown();
+  const remSec = getCooldownRemaining();
+  const alreadyPassed = state.user.unlockedGrade > gradeIdx || (gradeIdx === 3 && state.user.godCleared);
+  const canPromote = state.user.grade === gradeIdx;
+
+  container.innerHTML = `
+    <div class="max-w-3xl mx-auto space-y-5 fade-in">
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+        <div class="flex items-center justify-between gap-3 mb-4">
+          <span class="px-3 py-1 rounded-full text-xs font-extrabold border ${g.badgeClass}">${g.name} 등급 테스트</span>
+          ${alreadyPassed ? `<span class="text-xs font-bold text-emerald-600 flex items-center gap-1"><i data-lucide="check-circle" class="w-4 h-4"></i> 이미 통과한 등급 (복습 가능 · 추가 승급 없음)</span>` : ''}
+        </div>
+
+        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-2">${g.name} 승급 도전</h2>
+        <p class="text-sm text-slate-600 mb-6">${g.desc}</p>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="text-[11px] font-bold text-slate-400">출제 문항</div>
+            <div class="text-lg font-extrabold text-slate-900">${g.count}문제 (셔플)</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="text-[11px] font-bold text-slate-400">합격 기준</div>
+            <div class="text-lg font-extrabold text-indigo-600">${g.pass}문제 이상 (80%↑)</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 col-span-2 sm:col-span-1">
+            <div class="text-[11px] font-bold text-slate-400">제한 시간</div>
+            <div class="text-lg font-extrabold text-slate-900">${g.timeLimit > 0 ? '10분' : '제한 없음'}</div>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1 mb-6 leading-relaxed">
+          <div><strong>⚠️ 규칙 안내</strong></div>
+          ${gradeIdx === 0 ? `
+            <div>• 불합격 시 강등은 없지만 <strong>5분 대기(쿨타임)</strong>가 적용됩니다. 대기 중 개념/오답노트 학습이 가능합니다.</div>
+          ` : `
+            <div>• 점수 미달 시 즉시 <strong>한 단계 강등</strong>됩니다.</div>
+            <div>• 시간 초과 시 <strong>5분 대기</strong>가 부여되며, 5분 대기를 이미 2번 겪은 후 또 시간 초과하면(3회째) <strong>즉시 강등</strong>됩니다. (현재 시간초과 누적: ${state.user.timeoutFails}회)</div>
+          `}
+          <div>• ${canPromote ? `합격 시 다음 등급으로 <strong>승급</strong>합니다!` : `현재 등급(${GRADES[state.user.grade].name})에서는 이 테스트를 통과해도 추가 승급되지 않습니다.`}</div>
+        </div>
+
+        ${cooling ? `
+          <div id="cooldown-lock-banner" class="p-5 rounded-2xl bg-rose-50 border border-rose-200 text-center space-y-2">
+            <div class="text-sm font-extrabold text-rose-800">⏳ 현재 재도전 대기 시간입니다</div>
+            <div class="text-2xl font-black text-rose-600 font-mono" id="view-cooldown-timer">${formatMMSS(remSec)}</div>
+            <p class="text-xs text-rose-700">기다리는 동안 위쪽의 <strong>개념·빈칸 정리</strong>나 <strong>오답노트</strong>를 복습해 보세요!</p>
+          </div>
+        ` : `
+          <button id="start-test-btn" type="button"
+            class="w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2">
+            <i data-lucide="swords" class="w-4 h-4"></i>
+            <span>${gradeIdx === 0 ? '초보 테스트 시작하기' : '도전하기 (10분 타이머 시작)'}</span>
+          </button>
+        `}
+      </div>
+    </div>
+  `;
+
+  const startBtn = document.getElementById("start-test-btn");
+  if (startBtn) {
+    startBtn.addEventListener("click", () => startTestSession(gradeIdx));
+  }
+}
+
+function startTestSession(gradeIdx) {
+  const g = GRADES[gradeIdx];
+  const pool = QUESTIONS.filter(q => q.level === g.key);
+  const picked = shuffle(pool).slice(0, g.count);
+
+  const session = {
+    gradeIdx,
+    questions: picked,
+    answers: {},
+    startTime: Date.now(),
+    remainingSec: g.timeLimit,
+    timerId: null,
+    finished: false,
+    result: null
+  };
+
+  if (g.timeLimit > 0) {
+    session.timerId = setInterval(() => {
+      session.remainingSec--;
+      const tEl = document.getElementById("test-timer-display");
+      if (tEl) tEl.textContent = formatMMSS(session.remainingSec);
+      if (session.remainingSec <= 0) {
+        clearInterval(session.timerId);
+        finishTestSession(true);
+      }
+    }, 1000);
+  }
+
+  state.testSession = session;
+  sendPresence(`${g.name} 테스트 응시중`);
+  renderMainContent();
+  if (window.lucide) lucide.createIcons();
+}
+
+function renderTestRunning(container, session) {
+  const g = GRADES[session.gradeIdx];
+  const answeredCount = Object.keys(session.answers).length;
+
+  container.innerHTML = `
+    <div class="max-w-3xl mx-auto space-y-5 fade-in">
+      <div class="sticky top-16 z-20 bg-slate-900 text-white rounded-2xl p-4 shadow-lg flex items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold text-indigo-300">${g.name} 테스트 진행 중</span>
+          <div class="text-sm font-extrabold">진행률: ${answeredCount} / ${session.questions.length} 문항</div>
+        </div>
+        <div class="flex items-center gap-3">
+          ${g.timeLimit > 0 ? `
+            <div class="px-3.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 font-mono text-sm font-extrabold text-amber-400 flex items-center gap-1.5">
+              <i data-lucide="timer" class="w-4 h-4"></i>
+              <span id="test-timer-display">${formatMMSS(session.remainingSec)}</span>
+            </div>
+          ` : `<span class="text-xs text-slate-300">시간제한 없음</span>`}
+          <button id="submit-test-btn" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold transition">
+            제출하기
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        ${session.questions.map((q, idx) => {
+          const sel = session.answers[q.id];
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <p class="text-sm sm:text-base font-bold text-slate-900 whitespace-pre-line leading-relaxed mb-4">
+                <span class="text-indigo-600 mr-1">${idx + 1}.</span>${escapeHtml(q.q)}
+              </p>
+              <div class="space-y-2">
+                ${q.choices.map((c, cIdx) => {
+                  const isSel = sel === cIdx;
+                  return `
+                    <button type="button" data-qid="${q.id}" data-cidx="${cIdx}"
+                      class="test-choice-btn w-full text-left px-4 py-3 rounded-xl border text-xs sm:text-sm transition flex items-start gap-2.5 ${isSel ? 'border-indigo-600 bg-indigo-50 text-indigo-950 font-bold' : 'border-slate-200 hover:border-indigo-300 text-slate-800'}">
+                      <span class="w-5 h-5 rounded-full border border-current flex items-center justify-center text-[11px] font-bold shrink-0 mt-0.5">${cIdx + 1}</span>
+                      <span>${escapeHtml(c)}</span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    </div>
+  `;
+
+  container.querySelectorAll(".test-choice-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      session.answers[btn.dataset.qid] = parseInt(btn.dataset.cidx, 10);
+      renderMainContent();
+      if (window.lucide) lucide.createIcons();
+    });
+  });
+
+  document.getElementById("submit-test-btn").addEventListener("click", () => {
+    const unanswered = session.questions.length - Object.keys(session.answers).length;
+    if (unanswered > 0) {
+      openModal("미응답 문항이 있습니다", `아직 ${unanswered}문제를 선택하지 않았습니다. 그래도 제출할까요?`, [
+        { label: "마저 풀기", cls: "px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" },
+        { label: "제출하기", cls: "px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white", onClick: () => finishTestSession(false) }
+      ]);
+      return;
+    }
+    finishTestSession(false);
+  });
+}
+
+function finishTestSession(isTimeout) {
+  const session = state.testSession;
+  if (!session || session.finished) return;
+  if (session.timerId) clearInterval(session.timerId);
+  session.finished = true;
+
+  const g = GRADES[session.gradeIdx];
+  let correct = 0;
+  session.questions.forEach(q => {
+    if (session.answers[q.id] === q.answer) {
+      correct++;
+    } else {
+      if (!state.wrongNotes.includes(q.id)) state.wrongNotes.push(q.id);
+    }
+  });
+
+  const passed = !isTimeout && correct >= g.pass;
+  let statusMsg = "";
+  let promoted = false;
+  let demoted = false;
+
+  if (passed) {
+    if (state.user.grade === session.gradeIdx) {
+      if (session.gradeIdx < 3) {
+        state.user.grade = session.gradeIdx + 1;
+        if (state.user.unlockedGrade < state.user.grade) state.user.unlockedGrade = state.user.grade;
+        state.user.timeoutFails = 0;
+        promoted = true;
+        statusMsg = `축하합니다! ${GRADES[state.user.grade].name} 등급으로 승급했습니다! 새로운 테스트와 혜택이 해금되었습니다.`;
+      } else {
+        state.user.godCleared = true;
+        statusMsg = `대단합니다! 최고 등급인 [신] 테스트까지 완벽하게 정복했습니다!`;
+      }
+    } else {
+      statusMsg = `합격 기준을 넘겼습니다! (이미 상위 등급을 달성하여 등급 변동은 없습니다.)`;
+    }
+  } else if (isTimeout) {
+    if (session.gradeIdx === 0) {
+      state.user.cooldownUntil = Date.now() + CONFIG.COOLDOWN_SECONDS * 1000;
+      statusMsg = `시간이 초과되어 5분 대기(쿨타임)가 적용됩니다.`;
+    } else {
+      if (state.user.timeoutFails >= 2) {
+        state.user.grade = Math.max(0, state.user.grade - 1);
+        state.user.timeoutFails = 0;
+        demoted = true;
+        statusMsg = `5분 대기를 이미 2번 겪은 상태에서 또 시간 초과되어 [${GRADES[state.user.grade].name}] 등급으로 강등되었습니다.`;
+      } else {
+        state.user.timeoutFails++;
+        state.user.cooldownUntil = Date.now() + CONFIG.COOLDOWN_SECONDS * 1000;
+        statusMsg = `시간 초과! 5분 대기가 부여됩니다. (누적 시간초과 ${state.user.timeoutFails}/2회 — 다음 시간초과 시 강등)`;
+      }
+    }
+  } else {
+    if (session.gradeIdx === 0) {
+      state.user.cooldownUntil = Date.now() + CONFIG.COOLDOWN_SECONDS * 1000;
+      statusMsg = `${correct}/${g.count}점으로 불합격했습니다. 5분 대기 후 다시 도전할 수 있습니다.`;
+    } else {
+      if (state.user.grade > 0) {
+        state.user.grade = Math.max(0, state.user.grade - 1);
+        demoted = true;
+      }
+      statusMsg = `점수 미달(${correct}/${g.count})로 인해 [${GRADES[state.user.grade].name}] 등급으로 강등되었습니다.`;
+    }
+  }
+
+  session.result = { correct, total: g.count, isTimeout, passed, promoted, demoted, statusMsg };
+  saveUserState();
+  sendPresence(promoted ? `${GRADES[state.user.grade].name} 승급` : (demoted ? "강등됨" : "테스트 완료"));
+  renderAll();
+}
+
+function renderTestResult(container, session) {
+  const r = session.result;
+  const g = GRADES[session.gradeIdx];
+
+  container.innerHTML = `
+    <div class="max-w-3xl mx-auto space-y-6 fade-in">
+      <div class="rounded-3xl p-6 sm:p-8 border ${r.passed ? 'bg-emerald-50 border-emerald-300' : 'bg-rose-50 border-rose-300'} text-center">
+        <div class="text-xs font-extrabold uppercase tracking-wider ${r.passed ? 'text-emerald-700' : 'text-rose-700'} mb-1">${g.name} 테스트 결과</div>
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mb-2">${r.correct} / ${r.total} 정답</h2>
+        <p class="text-sm font-semibold text-slate-700 mb-5">${r.statusMsg}</p>
+        <div class="flex flex-wrap justify-center gap-2">
+          <button id="result-back-btn" type="button" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition">
+            돌아가기
+          </button>
+          <button id="result-wrong-btn" type="button" class="px-5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-50 transition">
+            오답노트 보기
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <h3 class="text-base font-extrabold text-slate-900">📖 전 문항 모든 보기 상세 풀이</h3>
+        ${session.questions.map((q, idx) => renderQuestionCardHtml(q, idx + 1, session.answers[q.id] ?? -1, "result")).join("")}
+      </div>
+    </div>
+  `;
+
+  document.getElementById("result-back-btn").addEventListener("click", () => {
+    state.testSession = null;
+    if (r.promoted) state.activeTab = `test_${state.user.grade}`;
+    renderAll();
+  });
+  document.getElementById("result-wrong-btn").addEventListener("click", () => {
+    state.testSession = null;
+    state.activeTab = "wrong";
+    renderAll();
+  });
+}
+
+function renderFlashcardView(container) {
+  const card = FLASHCARDS[state.flashcardIdx];
+  container.innerHTML = `
+    <div class="max-w-2xl mx-auto space-y-5 fade-in">
+      <div class="bg-sky-50 border border-sky-200 rounded-2xl p-5">
+        <span class="text-xs font-extrabold text-sky-700">🎁 중수 승급 혜택</span>
+        <h2 class="text-lg font-extrabold text-slate-900 mt-0.5">시험 직전 1초 암기 플래시카드</h2>
+        <p class="text-xs text-slate-600 mt-1">시험에 무조건 나오는 지시약·이온화·열수지·엘니뇨 핵심 수치를 카드를 눌러 빠르게 외우세요.</p>
+      </div>
+
+      <div id="flashcard-box" class="bg-white rounded-3xl border-2 border-sky-200 shadow-lg p-8 min-h-[240px] flex flex-col items-center justify-center text-center cursor-pointer transition hover:border-sky-400 select-none">
+        <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 text-[11px] font-bold mb-4">${card.tag} (${state.flashcardIdx + 1}/${FLASHCARDS.length})</span>
+        ${state.flashcardFlipped ? `
+          <div class="text-base sm:text-lg font-extrabold text-emerald-700 whitespace-pre-line leading-relaxed">${escapeHtml(card.a)}</div>
+          <span class="mt-4 text-[11px] text-slate-400">클릭하면 질문으로 돌아갑니다</span>
+        ` : `
+          <div class="text-base sm:text-xl font-extrabold text-slate-900 leading-relaxed">${escapeHtml(card.q)}</div>
+          <span class="mt-4 text-[11px] text-sky-600 font-bold">카드를 클릭해 정답 확인하기</span>
+        `}
+      </div>
+
+      <div class="flex items-center justify-between">
+        <button id="fc-prev" type="button" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold hover:bg-slate-50">← 이전 카드</button>
+        <button id="fc-next" type="button" class="px-4 py-2.5 rounded-xl bg-sky-600 text-white text-xs font-bold hover:bg-sky-700">다음 카드 →</button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("flashcard-box").addEventListener("click", () => {
+    state.flashcardFlipped = !state.flashcardFlipped;
+    renderMainContent();
+  });
+  document.getElementById("fc-prev").addEventListener("click", () => {
+    state.flashcardIdx = (state.flashcardIdx - 1 + FLASHCARDS.length) % FLASHCARDS.length;
+    state.flashcardFlipped = false;
+    renderMainContent();
+  });
+  document.getElementById("fc-next").addEventListener("click", () => {
+    state.flashcardIdx = (state.flashcardIdx + 1) % FLASHCARDS.length;
+    state.flashcardFlipped = false;
+    renderMainContent();
+  });
+}
+
+const TRAP_ITEMS = [
+  { stmt: "2Na + Cl₂ → 2NaCl은 산화·환원 반응이지만, Na⁺ + Cl⁻ → NaCl은 산화·환원 반응이 아니다.", isTrue: true, reason: "전자 이동이 있으면 산화·환원 O, 이미 이온인 상태에서 결합만 하면 산화·환원 X!" },
+  { stmt: "산과 염기의 수용액 중 전류가 흐르는 것은 산성 수용액뿐이다.", isTrue: false, reason: "산과 염기 수용액은 모두 물에서 이온화하므로 둘 다 전류가 흐릅니다." },
+  { stmt: "지구 열수지 평형에서 지표가 방출하는 에너지양(144)은 지구가 우주로 방출하는 에너지양(70)과 같다.", isTrue: false, reason: "지표 방출은 144이고 대기가 132를 흡수해 94를 재방출합니다. 우주 방출 총량은 70입니다." },
+  { stmt: "신재생 에너지 중 태양광 발전과 연료전지는 터빈을 돌리지 않고 전기 에너지를 생산한다.", isTrue: true, reason: "태양광(반도체)과 연료전지(화학반응)만 터빈이 없고, 태양열·풍력·수력·조력·파력·지열은 터빈을 사용합니다." },
+  { stmt: "PCR 검사(핵산 이용)는 신속항원검사(단백질 이용)보다 속도가 빠르지만 정확도는 낮다.", isTrue: false, reason: "정반대입니다! PCR이 속도는 느리지만 핵산을 증폭하므로 정확도가 훨씬 높고 적은 양으로도 진단 가능합니다." }
+];
+
+function renderMasterBenefitView(container) {
+  const item = TRAP_ITEMS[state.trapIdx];
+  const topicCounts = {};
+  state.wrongNotes.forEach(id => {
+    const q = QUESTIONS.find(x => x.id === id);
+    if (q) topicCounts[q.topic] = (topicCounts[q.topic] || 0) + 1;
+  });
+
+  container.innerHTML = `
+    <div class="max-w-3xl mx-auto space-y-6 fade-in">
+      <div class="bg-violet-50 border border-violet-200 rounded-2xl p-5">
+        <span class="text-xs font-extrabold text-violet-700">🎁 고수 승급 혜택</span>
+        <h2 class="text-lg font-extrabold text-slate-900 mt-0.5">함정 선지 O/X 팩트체크 & 약점 단원 분석</h2>
+        <p class="text-xs text-slate-600 mt-1">선생님들이 시험에서 가장 많이 파놓는 함정 보기를 O/X로 걸러내고, 내 오답 데이터로 약점을 확인하세요.</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-bold text-violet-600">함정 선지 ${state.trapIdx + 1} / ${TRAP_ITEMS.length}</span>
+          <button id="next-trap-btn" type="button" class="text-xs font-bold text-slate-500 hover:text-violet-700">다음 함정 →</button>
+        </div>
+        <p class="text-base font-bold text-slate-900 leading-relaxed mb-5">"${item.stmt}"</p>
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          <button type="button" data-ans="true" class="trap-ans-btn py-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50 font-extrabold text-sm">O (옳다)</button>
+          <button type="button" data-ans="false" class="trap-ans-btn py-3 rounded-xl border border-slate-200 hover:border-rose-500 hover:bg-rose-50 font-extrabold text-sm">X (틀리다)</button>
+        </div>
+        ${state.trapAnswered !== null ? `
+          <div class="p-4 rounded-xl ${state.trapAnswered === item.isTrue ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' : 'bg-rose-50 border border-rose-200 text-rose-900'} text-xs leading-relaxed">
+            <strong>${state.trapAnswered === item.isTrue ? '정확합니다!' : '함정에 걸렸습니다!'} (정답: ${item.isTrue ? 'O' : 'X'})</strong><br/>
+            ${item.reason}
+          </div>
+        ` : ''}
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <h3 class="text-sm font-extrabold text-slate-900 mb-3">📊 나의 오답 기반 단원별 약점 분석</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          ${TOPICS.map(t => {
+            const cnt = topicCounts[t.id] || 0;
+            return `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-700">${t.title}</span>
+                <span class="px-2 py-0.5 rounded-full text-xs font-extrabold ${cnt > 0 ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">오답 ${cnt}개</span>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    </div>
+  `;
+
+  container.querySelectorAll(".trap-ans-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.trapAnswered = btn.dataset.ans === "true";
+      renderMainContent();
+    });
+  });
+  document.getElementById("next-trap-btn").addEventListener("click", () => {
+    state.trapIdx = (state.trapIdx + 1) % TRAP_ITEMS.length;
+    state.trapAnswered = null;
+    renderMainContent();
+  });
+}
+
+function renderKillerPracticeView(container, type) {
+  const levelKey = type === "neut" ? "killer_neut" : "killer_elnino";
+  const pool = QUESTIONS.filter(q => q.level === levelKey);
+
+  if (!state.killerSession || state.killerSession.type !== type) {
+    const picked = pool[Math.floor(Math.random() * pool.length)];
+    state.killerSession = { type, q: picked, selectedIdx: null };
+  }
+
+  const ks = state.killerSession;
+  const title = type === "neut" ? "신 등급 혜택: 중화반응 킬러 랜덤 훈련" : "신 등급 혜택: 엘니뇨 심화 자료해석 랜덤 훈련";
+  const desc = type === "neut"
+    ? "이온 수 비율, 전하량, 중화열 온도 그래프 등 가장 어려운 중화반응 문제만 랜덤으로 출제됩니다."
+    : "관측-평년 편차(+/-), 해수면 경사, 적외선 방출 복사 에너지 등 엘니뇨 최고난도 문제만 랜덤 출제됩니다.";
+
+  container.innerHTML = `
+    <div class="max-w-3xl mx-auto space-y-5 fade-in">
+      <div class="bg-amber-50 border border-amber-300 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-extrabold text-amber-800">👑 신 등급 전용 특권</span>
+          <h2 class="text-lg font-extrabold text-slate-900 mt-0.5">${title}</h2>
+          <p class="text-xs text-slate-700 mt-1">${desc}</p>
+        </div>
+        <button id="next-killer-btn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold transition flex items-center gap-1.5">
+          <i data-lucide="shuffle" class="w-4 h-4"></i> 다른 킬러 문제 뽑기
+        </button>
+      </div>
+
+      ${renderQuestionCardHtml(ks.q, 1, ks.selectedIdx, "killer")}
+    </div>
+  `;
+
+  document.getElementById("next-killer-btn").addEventListener("click", () => {
+    const others = pool.filter(x => x.id !== ks.q.id);
+    const nextQ = (others.length ? others : pool)[Math.floor(Math.random() * (others.length || pool.length))];
+    state.killerSession = { type, q: nextQ, selectedIdx: null };
+    renderMainContent();
+    if (window.lucide) lucide.createIcons();
+  });
+
+  container.querySelectorAll(".killer-choice-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const cidx = parseInt(btn.dataset.cidx, 10);
+      state.killerSession.selectedIdx = cidx;
+      if (cidx !== ks.q.answer && !state.wrongNotes.includes(ks.q.id)) {
+        state.wrongNotes.push(ks.q.id);
+        saveUserState();
+        document.getElementById("header-wrong-count").textContent = state.wrongNotes.length;
+      }
+      renderMainContent();
+      if (window.lucide) lucide.createIcons();
+    });
+  });
+}
+
+if (window.lucide) lucide.createIcons();
+</script>
+</body>
+</html>
