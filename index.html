@@ -193,6 +193,9 @@
               <span id="admin-gas-mode-badge" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300"></span>
             </div>
             <div class="flex items-center gap-2">
+              <button id="admin-open-panel-btn" type="button" class="text-[11px] px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold transition">
+                접속자 관리 보기
+              </button>
               <button id="admin-gas-config-btn" type="button" class="text-[11px] px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition">
                 Apps Script URL 설정
               </button>
@@ -1789,6 +1792,11 @@ document.getElementById("logout-btn").addEventListener("click", () => {
 
 document.getElementById("quick-wrong-btn").addEventListener("click", () => {
   state.activeTab = "wrong";
+  renderAll();
+});
+
+document.getElementById("admin-open-panel-btn").addEventListener("click", () => {
+  state.activeTab = "admin_panel";
   renderAll();
 });
 
